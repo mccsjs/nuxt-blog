@@ -146,7 +146,7 @@ onUnmounted(() => {
 <template>
   <header class="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-4">
     <div class="relative mx-auto flex max-w-6xl items-center justify-between">
-      <!-- 左段：图标 + 站名 -->
+      <!-- 图标与站名 -->
       <div :class="segClass" class="px-2">
         <div class="site-menu-root relative flex items-center gap-2">
           <button
@@ -172,7 +172,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- 中段：导航（hover 滑动胶囊边框） -->
+      <!-- 导航 -->
       <nav
         ref="navRef"
         :class="segClass"
@@ -203,7 +203,7 @@ onUnmounted(() => {
         </NuxtLink>
       </nav>
 
-      <!-- 右段：搜索 + 主题 + 菜单 -->
+      <!-- 右侧工具 -->
       <div :class="segClass" class="gap-0.5 px-1.5">
         <button :class="iconBtnClass" :title="`搜索 (${isMac ? '⌘K' : 'Ctrl K'})`" @click="searchOpen = true">
           <IconSearch :size="20" :stroke="1.8" />

@@ -66,6 +66,14 @@ pre.shiki span,
 :not(pre) > code.shiki span {
   background-color: transparent !important;
 }
+pre.shiki,
+pre.shiki code,
+pre.shiki span {
+  text-shadow: none !important;
+}
+html:not(.dark) pre.shiki span {
+  color: var(--shiki-light);
+}
 
 :not(pre) > code.shiki {
   @apply rounded-md px-1.5 py-0.5 text-[0.875em];
@@ -179,19 +187,19 @@ pre.shiki span,
 }
 
 /* 页面切换过渡 */
-.page-enter-active,
+.page-enter-active {
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .page-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+  transition: opacity 0.12s ease-in, transform 0.12s ease-in;
 }
 .page-enter-from {
   opacity: 0;
-  transform: translateY(8px);
-  filter: blur(3px);
+  transform: translateY(14px);
 }
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
-  filter: blur(3px);
+  transform: translateY(-8px);
 }
 
 @keyframes search-in {
@@ -199,15 +207,11 @@ pre.shiki span,
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 移动端性能降级：光斑动画与全页模糊非常吃 GPU */
+/* 移动端降级 */
 @media (max-width: 767px) {
   .blob,
   .blob-slow {
     animation: none;
-  }
-  .page-enter-from,
-  .page-leave-to {
-    filter: none;
   }
 }
 

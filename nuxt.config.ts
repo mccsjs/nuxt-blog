@@ -1,7 +1,17 @@
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { createRequire } from 'node:module'
+import { dirname, join, resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { siteConfig } from './shared/site'
+
+function findPkgRoot(entry: string): string {
+  let dir = dirname(entry)
+  while (dir !== dirname(dir)) {
+    if (existsSync(join(dir, 'package.json'))) return dir
+    dir = dirname(dir)
+  }
+  throw new Error(`Package root not found for ${entry}`)
+}
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-15',
@@ -13,7 +23,6 @@ export default defineNuxtConfig({
     'nuxt-schema-org',
   ],
 
-  // 官方 site config：robots / sitemap / schema-org / SEO 工具共用
   site: {
     url: 'https://mccsjs.cn',
     name: siteConfig.name,
@@ -22,21 +31,11 @@ export default defineNuxtConfig({
   },
 
   schemaOrg: {
-    // 生产构建默认关闭响应式，开启后文章页可用 getter 动态输出 BlogPosting
+    // 开启响应式
     reactive: true,
-  },
-
-  schemaOrg: {
-    // 生产构建默认关闭响应式，开启后文章页可用 getter 动态输出 BlogPosting
-    reactive: true,
-  },
-
-  robots: {
-    disallow: ['/api/'],
   },
 
   sitemap: {
-    exclude: ['/404'],
     xsl: false,
   },
   css: ['~/assets/css/main.css'],
@@ -81,6 +80,40 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    'vite:configResolved': (config) => {
+      // 映射配置兼容
+      const cssOpts = config.css as Record<string, unknown> | undefined
+      if (cssOpts && cssOpts.devSourcemap !== undefined) {
+        const devSourcemap = Boolean(cssOpts.devSourcemap)
+        delete cssOpts.devSourcemap
+        const viteCfg = config as typeof config & { dev?: { sourcemap?: boolean | { css?: boolean } } }
+        viteCfg.dev ||= {}
+        if (typeof viteCfg.dev.sourcemap === 'object') {
+          viteCfg.dev.sourcemap.css ??= devSourcemap
+        } else {
+          viteCfg.dev.sourcemap = { css: devSourcemap }
+        }
+      }
+
+      // 预构建兼容
+      const include = config.optimizeDeps?.include
+      if (include?.length) {
+        const nested = include.filter(id => id.split(' > ').length > 2)
+        if (nested.length) {
+          const req = createRequire(import.meta.url)
+          const contentRoot = findPkgRoot(req.resolve('@nuxt/content'))
+          const mdcRequire = createRequire(join(contentRoot, '../../__resolve__.js'))
+          for (const id of nested) {
+            const pkg = id.slice(id.lastIndexOf('>') + 1).trim()
+            try {
+              include[include.indexOf(id)] = mdcRequire.resolve(pkg).replace(/\\/g, '/')
+            } catch {
+              // 保留原值
+            }
+          }
+        }
+      }
+    },
     'content:file:afterParse': (ctx) => {
       const content = ctx.content as Record<string, unknown>
       const path = content.path as string | undefined
@@ -99,7 +132,7 @@ export default defineNuxtConfig({
     build: {
       markdown: {
         highlight: {
-          theme: 'github-dark',
+          theme: { light: 'github-light', dark: 'github-dark' },
           langs: [
             'ts', 'js', 'mjs', 'vue', 'css', 'scss', 'html', 'bash', 'shell',
             'json', 'yaml', 'md', 'python', 'sql', 'diff', 'go', 'rust', 'java',

@@ -194,7 +194,7 @@ const titleClass = 'mb-4 flex items-center gap-2 text-sm font-bold text-slate-70
           />
         </NuxtLink>
         <h3 class="mt-3 text-lg font-bold text-slate-800 dark:text-slate-100">{{ siteConfig.author }}</h3>
-        <!-- 标语暂留空，启用时把 v-if="false" 去掉即可 -->
+        <!-- 标语占位 -->
         <p v-if="false" class="mt-1 text-xs text-slate-400 dark:text-slate-500">{{ siteConfig.slogan }}</p>
 
         <div class="mt-4 flex items-center justify-around">

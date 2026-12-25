@@ -13,7 +13,7 @@ usePageSeo({ title: siteConfig.name, description: siteConfig.description })
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+  <div class="w-full">
     <!-- Hero -->
     <section class="fade-up flex flex-col items-center py-10 text-center sm:py-16">
       <div class="relative">

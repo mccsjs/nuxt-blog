@@ -2,12 +2,43 @@
 const route = useRoute()
 const { container, status, render } = useTwikoo(toRef(route, 'path'))
 
-onMounted(render)
-watch(() => route.path, render)
+const sectionRef = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | null = null
+let started = false
+
+function start() {
+  if (started) return
+  started = true
+  render()
+}
+
+onMounted(() => {
+  if (!('IntersectionObserver' in window)) {
+    start()
+    return
+  }
+  observer = new IntersectionObserver((entries) => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer?.disconnect()
+      observer = null
+      start()
+    }
+  }, { rootMargin: '300px 0px' })
+  if (sectionRef.value) observer.observe(sectionRef.value)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  observer = null
+})
+
+watch(() => route.path, () => {
+  if (started) render()
+})
 </script>
 
 <template>
-  <section class="mt-6">
+  <section ref="sectionRef" class="mt-6">
     <div class="rounded-3xl border border-white/70 bg-white/85 p-6 shadow-soft backdrop-blur sm:p-8 dark:border-slate-700/70 dark:bg-slate-900/80">
       <h2 class="mb-4 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
         <Icon name="comment" class="h-4 w-4 text-teal-500" />
@@ -165,7 +196,7 @@ watch(() => route.path, render)
   border-radius: 0.75rem;
 }
 
-/* 点赞/点踩数字在窄屏下不与图标分离 */
+/* 防按钮挤压 */
 .twikoo-host :deep(.tk-action) {
   flex-shrink: 0;
 }

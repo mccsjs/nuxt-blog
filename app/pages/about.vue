@@ -18,7 +18,7 @@ usePageSeo({ title: `关于 - ${siteConfig.name}`, description: `关于 ${siteCo
       <h1 class="mt-4 text-3xl font-extrabold text-slate-800 dark:text-slate-100">关于我</h1>
     </section>
 
-    <div class="fade-up rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur sm:p-9 dark:border-slate-700/70 dark:bg-slate-900/80">
+    <div class="rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur sm:p-9 dark:border-slate-700/70 dark:bg-slate-900/80">
       <div class="prose prose-slate max-w-none dark:prose-invert">
         <h2>站长简介</h2>
         <p>

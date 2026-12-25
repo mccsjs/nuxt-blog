@@ -15,7 +15,7 @@ usePageSeo({ title: `联系 - ${siteConfig.name}`, description: '联系站长 �
       <p class="mt-3 text-slate-500 dark:text-slate-400">想交流、交换友链或聊聊技术？欢迎来找我</p>
     </section>
 
-    <div class="fade-up rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur sm:p-9 dark:border-slate-700/70 dark:bg-slate-900/80">
+    <div class="rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur sm:p-9 dark:border-slate-700/70 dark:bg-slate-900/80">
       <div class="prose prose-slate max-w-none dark:prose-invert">
         <h2>邮箱</h2>
         <p>

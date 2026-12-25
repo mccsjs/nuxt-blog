@@ -30,7 +30,7 @@ usePageSeo({ title: `分类 - ${siteConfig.name}`, description: '按分类浏览
         v-for="[name, count] in categoryCount"
         :key="name"
         :to="`/categories/${encodeURIComponent(name)}`"
-        class="fade-up group flex items-center gap-4 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-soft backdrop-blur transition hover:-translate-y-1 hover:shadow-soft-lg dark:border-slate-700/70 dark:bg-slate-900/80"
+        class="group flex items-center gap-4 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-soft backdrop-blur transition hover:-translate-y-1 hover:shadow-soft-lg dark:border-slate-700/70 dark:bg-slate-900/80"
       >
         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400/90 to-sky-400/90 text-white shadow-sm transition group-hover:scale-110">
           <Icon name="folder" class="h-5 w-5" />

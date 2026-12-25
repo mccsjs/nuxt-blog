@@ -13,25 +13,25 @@
   },
   "dependencies": {
     "@fancyapps/ui": "^6.1.15",
-    "@nuxt/content": "^3.9.0",
+    "@nuxt/content": "^3.17.0",
     "@nuxt/image": "^2.2.1",
-    "@nuxtjs/robots": "^7.0.2",
-    "@nuxtjs/sitemap": "^9.1.0",
-    "@tabler/icons-vue": "^3.52.0",
+    "@nuxtjs/robots": "^7.3.0",
+    "@nuxtjs/sitemap": "^9.4.0",
+    "@tabler/icons-vue": "^3.57.0",
     "better-sqlite3": "^13.2.0",
-    "nuxt": "4.6.4",
-    "nuxt-schema-org": "^7.0.1",
-    "vue": "^3.5.13",
+    "nuxt": "4.7.1",
+    "nuxt-schema-org": "^7.2.0",
+    "vue": "^3.5.47",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
-    "@nuxt/test-utils": "^4.4.0",
+    "@nuxt/test-utils": "^4.5.0",
     "@tailwindcss/typography": "^0.5.16",
     "@tailwindcss/vite": "^4.1.11",
     "happy-dom": "^21.0.4",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.9.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

@@ -101,7 +101,7 @@ usePageSeo(() => ({
       </header>
 
       <!-- 正文 -->
-      <div ref="contentRef" class="fade-up mt-6 rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur sm:p-9 dark:border-slate-700/70 dark:bg-slate-900/80">
+      <div ref="contentRef" class="mt-6 rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur sm:p-9 dark:border-slate-700/70 dark:bg-slate-900/80">
         <ContentRenderer :value="post" class="prose prose-slate max-w-none dark:prose-invert" />
       </div>
 

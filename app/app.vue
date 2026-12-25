@@ -1,9 +1,6 @@
 <script setup lang="ts">
 const site = useSiteConfig()
 const blog = useBlogConfig()
-const route = useRoute()
-
-const wideLayout = computed(() => /^\/posts\/[^/]+$/.test(route.path))
 
 useSchemaOrg([
   {
@@ -29,10 +26,7 @@ useSchemaOrg([
   <div class="relative min-h-screen flex flex-col">
     <SiteBackground />
     <Header />
-    <main
-      class="relative z-10 flex-1 w-full mx-auto px-4 sm:px-6 pt-24 pb-16"
-      :class="wideLayout ? 'max-w-[1200px]' : 'max-w-6xl'"
-    >
+    <main class="relative z-10 flex-1 w-full mx-auto max-w-[1200px] px-4 sm:px-6 pt-24 pb-16">
       <Breadcrumb />
       <NuxtPage />
     </main>

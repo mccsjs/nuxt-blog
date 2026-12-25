@@ -55,7 +55,7 @@ usePageSeo({ title: `归档 - ${siteConfig.name}`, description: `按年份浏览
     <TabNav />
 
     <div class="space-y-10">
-      <section v-for="[year, items] in grouped" :key="year" class="fade-up">
+      <section v-for="[year, items] in grouped" :key="year">
         <div class="mb-4 flex items-center gap-3">
           <span class="rounded-2xl bg-gradient-to-r from-teal-500 to-sky-500 px-4 py-1.5 text-lg font-bold text-white shadow-soft">
             {{ year }}

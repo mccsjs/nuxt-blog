@@ -34,7 +34,7 @@ usePageSeo({ title: `标签 - ${siteConfig.name}`, description: '按标签浏览
     </section>
 
     <TabNav />
-    <div class="fade-up flex flex-wrap items-baseline justify-center gap-x-6 gap-y-4 rounded-3xl border border-white/70 bg-white/85 p-8 shadow-soft backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/80">
+    <div class="flex flex-wrap items-baseline justify-center gap-x-6 gap-y-4 rounded-3xl border border-white/70 bg-white/85 p-8 shadow-soft backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/80">
       <NuxtLink
         v-for="[name, count] in tagCount"
         :key="name"
