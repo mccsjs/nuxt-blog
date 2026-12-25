@@ -144,6 +144,21 @@ html:not(.dark) pre.shiki span {
 .prose th {
   @apply bg-primary-50 dark:bg-primary-950/50 font-semibold;
 }
+@media (max-width: 640px) {
+  .prose {
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+  .prose h2 {
+    font-size: 1.25rem;
+  }
+  .prose h3 {
+    font-size: 1.0625rem;
+  }
+  .prose h4 {
+    font-size: 1rem;
+  }
+}
 
 /* 滚动条 */
 ::-webkit-scrollbar {

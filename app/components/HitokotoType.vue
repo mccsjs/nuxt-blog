@@ -93,7 +93,10 @@ onBeforeUnmount(() => {
 
 <template>
   <p class="mt-3 max-w-xl text-slate-500 dark:text-slate-400">
-    <span>{{ typed }}</span><span v-if="!source" class="ml-0.5 cursor-blink text-teal-400">|</span><span class="block min-h-[1.5em]" :class="source ? '' : 'invisible'"><span class="text-sm">{{ source }}</span><span v-if="source" class="ml-0.5 cursor-blink text-teal-400">|</span></span>
+    <span class="block min-h-[3em] sm:min-h-[1.5em]">
+      <span class="line-clamp-2 sm:line-clamp-none">{{ typed }}<span v-if="!source" class="ml-0.5 cursor-blink text-teal-400">|</span></span>
+    </span>
+    <span class="block min-h-[1.5em]" :class="source ? '' : 'invisible'"><span class="text-sm">{{ source }}</span><span v-if="source" class="ml-0.5 cursor-blink text-teal-400">|</span></span>
   </p>
 </template>
 

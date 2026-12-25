@@ -43,6 +43,10 @@ const copyrightRange = computed(() =>
   startYear < year.value ? `${startYear} - ${year.value}` : String(year.value),
 )
 
+function firstChar(name: string) {
+  return Array.from(name || '')[0] || ''
+}
+
 let timer: ReturnType<typeof setInterval> | undefined
 
 function updateUptime() {
@@ -127,7 +131,7 @@ onUnmounted(() => clearInterval(timer))
                 class="h-full w-full object-cover"
               />
               <span v-if="friend.avatar" class="pointer-events-none absolute inset-0 dark:bg-black/10"></span>
-              <span v-else class="flex h-full w-full items-center justify-center text-xl font-bold text-amber-600">{{ friend.name.slice(0, 1) }}</span>
+              <span v-else class="flex h-full w-full items-center justify-center text-xl font-bold text-amber-600">{{ firstChar(friend.name) }}</span>
             </a>
             <span
               title="广告位招租"

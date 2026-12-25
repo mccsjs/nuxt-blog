@@ -49,6 +49,10 @@ function onAvatarError(id: string) {
   failedAvatars.value = new Set([...failedAvatars.value, id])
 }
 
+function firstChar(name: string) {
+  return Array.from(name || '')[0] || ''
+}
+
 function pillInfo(link: LinkItem) {
   const raw = link.speedtest as string | boolean | null | undefined
   if (raw === false || String(raw) === 'false') return { text: '在线', cls: 'bg-green-500/90 text-white' }
@@ -122,7 +126,7 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
               class="flex h-full w-full items-center justify-center bg-gradient-to-br"
               :class="gradientFor(link.name)"
             >
-              <span class="text-3xl font-bold text-teal-800 dark:text-white">{{ link.name.slice(0, 1) }}</span>
+              <span class="text-3xl font-bold text-teal-800 dark:text-white">{{ firstChar(link.name) }}</span>
             </div>
             <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
             <span
@@ -152,7 +156,7 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
                 class="flex h-full w-full items-center justify-center rounded-full text-[10px] font-bold text-teal-800 dark:text-white"
                 :class="gradientFor(link.name)"
               >
-                {{ link.name.slice(0, 1) }}
+                {{ firstChar(link.name) }}
               </span>
             </span>
             <span class="min-w-0 flex-1">

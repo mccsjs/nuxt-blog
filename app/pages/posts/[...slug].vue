@@ -12,9 +12,16 @@ if (!post.value) {
   throw createError({ statusCode: 404, statusMessage: '文章不存在', fatal: true })
 }
 
-const { data: surround } = await useAsyncData(`surround-${path}`, () =>
-  queryCollectionItemSurroundings('posts', path, { fields: ['title', 'description', 'date'] }),
-)
+const { data: surround } = await useAsyncData(`surround-${path}`, async () => {
+  const posts = await queryCollection('posts')
+    .select('path', 'title', 'description', 'date')
+    .order('date', 'DESC')
+    .order('path', 'ASC')
+    .all()
+  const index = posts.findIndex(item => item.path === path)
+  if (index === -1) return [null, null]
+  return [posts[index + 1] ?? null, posts[index - 1] ?? null]
+})
 
 const prev = computed(() => surround.value?.[0])
 const next = computed(() => surround.value?.[1])
@@ -94,10 +101,10 @@ usePageSeo(() => ({
             </NuxtLink>
           </span>
         </div>
-        <h1 class="mt-4 text-2xl font-extrabold leading-snug text-slate-800 sm:text-3xl dark:text-slate-300">
+        <h1 class="mt-4 text-xl font-extrabold leading-snug text-slate-800 sm:text-3xl dark:text-slate-300">
           {{ post.title }}
         </h1>
-        <p v-if="post.description" class="mt-3 text-slate-500 dark:text-slate-400">{{ post.description }}</p>
+        <p v-if="post.description" class="mt-3 text-sm text-slate-500 sm:text-base dark:text-slate-400">{{ post.description }}</p>
       </header>
 
       <!-- 正文 -->
@@ -106,17 +113,17 @@ usePageSeo(() => ({
       </div>
 
       <!-- 上一篇 / 下一篇 -->
-      <nav class="mt-6 grid gap-4 sm:grid-cols-2">
+      <nav class="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
         <NuxtLink
           v-if="prev"
           :to="prev.path"
-          class="group rounded-3xl border border-white/70 bg-white/85 p-5 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:shadow-soft-lg dark:border-slate-700/70 dark:bg-slate-900/80"
+          class="group min-w-0 rounded-3xl border border-white/70 bg-white/85 p-3.5 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:shadow-soft-lg sm:p-5 dark:border-slate-700/70 dark:bg-slate-900/80"
         >
           <span class="flex items-center gap-1.5 text-xs text-slate-400">
             <Icon name="arrowLeft" class="h-3.5 w-3.5 transition group-hover:-translate-x-0.5" />
             上一篇
           </span>
-          <span class="mt-2 block truncate text-sm font-semibold text-slate-700 group-hover:text-teal-600 dark:text-slate-200 dark:group-hover:text-teal-300">
+          <span class="mt-1.5 block truncate text-[13px] font-semibold text-slate-700 group-hover:text-teal-600 sm:mt-2 sm:text-sm dark:text-slate-200 dark:group-hover:text-teal-300">
             {{ prev.title }}
           </span>
         </NuxtLink>
@@ -124,16 +131,17 @@ usePageSeo(() => ({
         <NuxtLink
           v-if="next"
           :to="next.path"
-          class="group rounded-3xl border border-white/70 bg-white/85 p-5 text-right shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:shadow-soft-lg dark:border-slate-700/70 dark:bg-slate-900/80"
+          class="group min-w-0 rounded-3xl border border-white/70 bg-white/85 p-3.5 text-right shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:shadow-soft-lg sm:p-5 dark:border-slate-700/70 dark:bg-slate-900/80"
         >
           <span class="flex items-center justify-end gap-1.5 text-xs text-slate-400">
             下一篇
             <Icon name="arrowRight" class="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </span>
-          <span class="mt-2 block truncate text-sm font-semibold text-slate-700 group-hover:text-teal-600 dark:text-slate-200 dark:group-hover:text-teal-300">
+          <span class="mt-1.5 block truncate text-[13px] font-semibold text-slate-700 group-hover:text-teal-600 sm:mt-2 sm:text-sm dark:text-slate-200 dark:group-hover:text-teal-300">
             {{ next.title }}
           </span>
         </NuxtLink>
+        <span v-else></span>
       </nav>
 
       <!-- 版权协议 -->
