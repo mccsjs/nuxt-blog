@@ -38,11 +38,18 @@ export default defineNuxtConfig({
   sitemap: {
     xsl: false,
   },
+  features: {
+    inlineStyles: true,
+  },
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
   },
   devtools: { enabled: false },
+
+  features: {
+    inlineStyles: true,
+  },
 
   runtimeConfig: {
     public: {
@@ -52,9 +59,26 @@ export default defineNuxtConfig({
     },
   },
 
+  experimental: {
+    defaults: {
+      nuxtLink: {
+        prefetchOn: { visibility: false, interaction: true },
+      },
+    },
+  },
+
+  routeRules: {
+    '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/covers/**': { headers: { 'cache-control': 'public, max-age=604800' } },
+    '/friends/**': { headers: { 'cache-control': 'public, max-age=604800' } },
+    '/img/**': { headers: { 'cache-control': 'public, max-age=604800' } },
+    '/badges/**': { headers: { 'cache-control': 'public, max-age=604800' } },
+  },
+
   prerender: {
     crawlLinks: true,
-    routes: ['/rss.xml', '/sitemap.xml', '/robots.txt'],
+    routes: ['/rss.xml', '/sitemap.xml', '/robots.txt', '/search-index.json'],
   },
 
   app: {

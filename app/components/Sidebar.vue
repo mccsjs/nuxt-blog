@@ -99,20 +99,16 @@ function distance(lng1: number, lat1: number, lng2: number, lat2: number) {
   return Math.round((Math.asin(c / 2) * 2 * R))
 }
 
-onMounted(async () => {
+function scheduleIdle(fn: () => void, timeout = 2500) {
   if ('requestIdleCallback' in window) {
     (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void })
-      .requestIdleCallback(loadVercount, { timeout: 3000 })
+      .requestIdleCallback(fn, { timeout })
   } else {
-    setTimeout(loadVercount, 0)
+    setTimeout(fn, 0)
   }
+}
 
-  mounted.value = true
-  now.value = Date.now()
-  ticker = setInterval(() => { now.value = Date.now() }, 60000)
-
-  greeting.value = timeGreeting()
-
+async function loadLocation() {
   try {
     const res = await jsonp(
       `https://apis.map.qq.com/ws/location/v1/ip?key=${MAP_KEY}&output=jsonp&callback=__CB__`,
@@ -126,6 +122,17 @@ onMounted(async () => {
       }
     }
   } catch {}
+}
+
+onMounted(() => {
+  scheduleIdle(loadVercount, 3000)
+  scheduleIdle(loadLocation, 2500)
+
+  mounted.value = true
+  now.value = Date.now()
+  ticker = setInterval(() => { now.value = Date.now() }, 60000)
+
+  greeting.value = timeGreeting()
 })
 
 const route = useRoute()
@@ -145,7 +152,9 @@ const updatedText = computed(() => {
   const min = 60000, hour = 3600000, day = 86400000
   if (diff < min) return '刚刚'
   if (diff < hour) return `${Math.floor(diff / min)}分钟前`
+  if (diff < day) return `${Math.floor(diff / hour)}小时前`
   if (diff < day * 30) return `${Math.floor(diff / day)}天前`
+  if (diff < day * 365) return `${Math.floor(diff / (day * 30))}个月前`
   const d = new Date(ts)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 })

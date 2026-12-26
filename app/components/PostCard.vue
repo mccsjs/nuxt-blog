@@ -9,8 +9,9 @@ const props = withDefaults(
     tags?: string[]
     image?: string
     horizontal?: boolean
+    priority?: boolean
   }>(),
-  { horizontal: false },
+  { horizontal: false, priority: false },
 )
 
 const gradient = computed(() => gradientFor(props.path))
@@ -24,15 +25,15 @@ const gradient = computed(() => gradientFor(props.path))
   >
     <!-- 封面 / 渐变头图 -->
     <div class="relative shrink-0 overflow-hidden" :class="horizontal ? 'h-44 sm:h-auto sm:w-52' : 'h-36'">
-      <NuxtImg
+      <img
         v-if="image"
         :src="image"
         :alt="title"
         width="640"
         height="360"
-        densities="1x"
-        format="webp"
-        loading="lazy"
+        :loading="priority ? 'eager' : 'lazy'"
+        :fetchpriority="priority ? 'high' : undefined"
+        decoding="async"
         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
       <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br transition duration-500 group-hover:scale-105" :class="gradient">

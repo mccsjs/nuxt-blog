@@ -12,10 +12,20 @@ interface SearchItem {
   date?: string
 }
 
-const { data: posts } = await useAsyncData('search-posts', () =>
-  queryCollection('posts').select('path', 'title', 'description', 'category', 'tags', 'date').all(),
-  { lazy: true },
-)
+const posts = ref<SearchItem[]>([])
+let loadingPosts = false
+
+async function loadPosts() {
+  if (posts.value.length || loadingPosts) return
+  loadingPosts = true
+  try {
+    const res = await fetch('/search-index.json')
+    if (res.ok) posts.value = await res.json()
+  } catch {
+  } finally {
+    loadingPosts = false
+  }
+}
 
 const results = computed<SearchItem[]>(() => {
   const list = (posts.value || []) as SearchItem[]
@@ -63,6 +73,7 @@ function open(item: SearchItem) {
 
 watch(searchOpen, (open) => {
   if (open) {
+    loadPosts()
     nextTick(() => inputEl.value?.focus())
     document.body.style.overflow = 'hidden'
   } else {

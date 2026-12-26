@@ -46,8 +46,9 @@ usePageSeo({
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <PostCard
-        v-for="post in pagedPosts"
+        v-for="(post, index) in pagedPosts"
         :key="post.path"
+        :priority="index === 0"
         :title="post.title"
         :path="post.path"
         :description="post.description"

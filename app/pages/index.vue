@@ -49,8 +49,9 @@ usePageSeo({ title: siteConfig.name, description: siteConfig.description })
         </div>
         <div class="grid gap-5 sm:grid-cols-2">
           <PostCard
-            v-for="post in posts"
+            v-for="(post, index) in posts"
             :key="post.path"
+            :priority="index === 0"
             :title="post.title"
             :path="post.path"
             :description="post.description"

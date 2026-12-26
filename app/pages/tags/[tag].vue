@@ -28,8 +28,9 @@ usePageSeo(() => ({ title: `标签「${tag.value}」- ${siteConfig.name}`, descr
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <PostCard
-        v-for="post in filtered"
+        v-for="(post, index) in filtered"
         :key="post.path"
+        :priority="index === 0"
         :title="post.title"
         :path="post.path"
         :description="post.description"

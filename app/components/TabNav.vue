@@ -50,8 +50,8 @@ function reposition() {
 watch(activeTo, () => nextTick(reposition))
 
 onMounted(() => {
-  reposition()
-  document.fonts?.ready.then(reposition)
+  requestAnimationFrame(reposition)
+  document.fonts?.ready.then(() => requestAnimationFrame(reposition))
   window.addEventListener('resize', reposition)
 })
 onBeforeUnmount(() => window.removeEventListener('resize', reposition))

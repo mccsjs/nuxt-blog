@@ -30,8 +30,9 @@ usePageSeo(() => ({ title: `分类「${category.value}」- ${siteConfig.name}`, 
 
     <div class="space-y-4">
       <PostCard
-        v-for="post in filtered"
+        v-for="(post, index) in filtered"
         :key="post.path"
+        :priority="index === 0"
         horizontal
         :title="post.title"
         :path="post.path"
