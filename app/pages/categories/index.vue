@@ -2,7 +2,7 @@
 const siteConfig = useBlogConfig()
 
 const { data: posts } = await useAsyncData('categories-posts', () =>
-  queryCollection('posts').select('path', 'title', 'category', 'description', 'date').all(),
+  queryCollection('posts').where('draft', '=', false).select('path', 'title', 'category', 'description', 'date').all(),
 )
 
 const categoryCount = computed(() => {

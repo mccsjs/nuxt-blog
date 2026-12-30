@@ -58,13 +58,13 @@ const gradient = computed(() => gradientFor(props.path))
       <p v-if="description" class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
         {{ description }}
       </p>
-      <div class="mt-auto flex items-center justify-between pt-4 text-xs text-slate-400 dark:text-slate-500">
+      <div class="mt-auto flex items-center justify-between pt-4 text-xs text-slate-500 dark:text-slate-400">
         <span class="flex items-center gap-1.5">
           <Icon name="calendar" class="h-3.5 w-3.5" />
           {{ date }}
         </span>
         <span v-if="tags?.length" class="flex max-w-[60%] flex-wrap justify-end gap-1.5">
-          <span v-for="tag in tags.slice(0, 3)" :key="tag" class="rounded-full bg-teal-50 px-2 py-0.5 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400">
+          <span v-for="tag in tags.slice(0, 3)" :key="tag" class="rounded-full bg-teal-50 px-2 py-0.5 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
             # {{ tag }}
           </span>
         </span>

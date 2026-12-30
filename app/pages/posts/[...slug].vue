@@ -5,7 +5,7 @@ const route = useRoute()
 const path = route.path
 
 const { data: post } = await useAsyncData(`post-${path}`, () =>
-  queryCollection('posts').path(path).first(),
+  queryCollection('posts').where('draft', '=', false).path(path).first(),
 )
 
 if (!post.value) {
@@ -14,6 +14,7 @@ if (!post.value) {
 
 const { data: surround } = await useAsyncData(`surround-${path}`, async () => {
   const posts = await queryCollection('posts')
+    .where('draft', '=', false)
     .select('path', 'title', 'description', 'date')
     .order('date', 'DESC')
     .order('path', 'ASC')

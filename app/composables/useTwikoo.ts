@@ -1,4 +1,4 @@
-const SDK_URL = 'https://s4.zstatic.net/npm/twikoo@2.0.17/dist/twikoo.min.js'
+const SDK_URL = 'https://s4.zstatic.net/npm/twikoo@2.0.23/dist/twikoo.min.js'
 
 type TwikooInstance = {
   init: (options: { envId: string, el: HTMLElement, path?: string, lang?: string }) => void

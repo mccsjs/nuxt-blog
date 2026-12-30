@@ -20,7 +20,7 @@ function countWords(node: unknown): number {
 }
 
 const { data: stats } = await useAsyncData('sidebar-stats', async () => {
-  const posts = await queryCollection('posts').select('path', 'category', 'tags', 'body').all()
+  const posts = await queryCollection('posts').where('draft', '=', false).select('path', 'category', 'tags', 'body').all()
   const cats = new Set<string>()
   const tags = new Set<string>()
   let words = 0
@@ -209,15 +209,15 @@ const titleClass = 'mb-4 flex items-center gap-2 text-sm font-bold text-slate-70
         <div class="mt-4 flex items-center justify-around">
           <NuxtLink to="/posts" class="group flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 transition">
             <span class="text-lg font-bold tabular-nums text-slate-800 transition group-hover:text-teal-600 dark:text-slate-100 dark:group-hover:text-teal-300">{{ stats?.postCount || 0 }}</span>
-            <span class="text-xs text-slate-400 transition group-hover:text-teal-600 dark:text-slate-500 dark:group-hover:text-teal-300">文章</span>
+            <span class="text-xs text-slate-500 transition group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-300">文章</span>
           </NuxtLink>
           <NuxtLink to="/tags" class="group flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 transition">
             <span class="text-lg font-bold tabular-nums text-slate-800 transition group-hover:text-teal-600 dark:text-slate-100 dark:group-hover:text-teal-300">{{ stats?.tagCount || 0 }}</span>
-            <span class="text-xs text-slate-400 transition group-hover:text-teal-600 dark:text-slate-500 dark:group-hover:text-teal-300">标签</span>
+            <span class="text-xs text-slate-500 transition group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-300">标签</span>
           </NuxtLink>
           <NuxtLink to="/categories" class="group flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 transition">
             <span class="text-lg font-bold tabular-nums text-slate-800 transition group-hover:text-teal-600 dark:text-slate-100 dark:group-hover:text-teal-300">{{ stats?.catCount || 0 }}</span>
-            <span class="text-xs text-slate-400 transition group-hover:text-teal-600 dark:text-slate-500 dark:group-hover:text-teal-300">分类</span>
+            <span class="text-xs text-slate-500 transition group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-300">分类</span>
           </NuxtLink>
         </div>
 
@@ -265,7 +265,7 @@ const titleClass = 'mb-4 flex items-center gap-2 text-sm font-bold text-slate-70
             <div class="mb-1 font-semibold">🎉 欢迎 🎉</div>
             <p>{{ greeting }}</p>
           </template>
-          <span v-else class="text-slate-400 dark:text-slate-500">正在获取信息…</span>
+          <span v-else class="text-slate-500 dark:text-slate-400">正在获取信息…</span>
         </div>
       </div>
     </section>
@@ -280,7 +280,7 @@ const titleClass = 'mb-4 flex items-center gap-2 text-sm font-bold text-slate-70
         </h4>
         <ul class="space-y-3 text-sm">
           <li v-for="row in infoRows" :key="row.label" class="flex items-center justify-between gap-3">
-            <span class="text-slate-400 dark:text-slate-500">{{ row.label }}</span>
+            <span class="text-slate-500 dark:text-slate-400">{{ row.label }}</span>
             <span v-if="row.html" class="font-semibold tabular-nums text-slate-700 dark:text-slate-200" v-html="row.html" />
             <span v-else class="font-semibold tabular-nums text-slate-700 dark:text-slate-200">{{ row.value }}</span>
           </li>

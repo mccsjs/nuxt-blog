@@ -4,6 +4,7 @@ const route = useRoute()
 
 const { data: posts } = await useAsyncData('all-posts', () =>
   queryCollection('posts')
+    .where('draft', '=', false)
     .select('path', 'title', 'description', 'date', 'category', 'tags', 'image')
     .order('date', 'DESC')
     .all(),

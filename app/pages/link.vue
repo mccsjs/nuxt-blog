@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { IconCheck, IconCopy } from '@tabler/icons-vue'
+
 const siteConfig = useBlogConfig()
 
 const { data: links } = await useAsyncData('links', () =>
@@ -61,6 +63,79 @@ function pillInfo(link: LinkItem) {
   if (!Number.isFinite(num) || num <= 0) return null
   return { text: `${num.toFixed(2)}s`, cls: num < 3 ? 'bg-green-500/90 text-white' : 'bg-yellow-400/90 text-yellow-900' }
 }
+
+const friendFields = computed(() => {
+  const f = siteConfig.friendLink
+  return [
+    { key: 'name', label: '站名', value: f.name },
+    { key: 'url', label: '网址', value: f.url },
+    { key: 'description', label: '简介', value: f.description },
+    { key: 'avatar', label: '头像', value: f.avatar },
+    { key: 'screenshot', label: '截图', value: f.screenshot },
+    { key: 'rss', label: 'RSS', value: f.rss },
+  ]
+})
+const friendConfigText = computed(() => friendFields.value.map(f => `${f.key}: ${f.value}`).join('\n'))
+const copiedKey = ref('')
+let copyTimer: ReturnType<typeof setTimeout> | null = null
+
+async function copyFriend(value: string, key: string) {
+  let ok = false
+  try {
+    if (navigator.clipboard?.writeText) {
+      await Promise.race([
+        navigator.clipboard.writeText(value),
+        new Promise((_, reject) => setTimeout(reject, 600)),
+      ])
+      ok = true
+    }
+  } catch {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = value
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+    } catch {}
+  }
+  if (!ok) return
+  copiedKey.value = key
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => { copiedKey.value = '' }, 2000)
+}
+
+const applyForm = reactive({ name: '', url: '', description: '', avatar: '', email: '', company: '' })
+const applyState = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
+const applyMessage = ref('')
+
+async function submitApply() {
+  if (applyState.value === 'sending') return
+  applyState.value = 'sending'
+  applyMessage.value = ''
+  try {
+    const res = await fetch('/api/friend-apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(applyForm),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) throw new Error(data.message || '提交失败，请稍后重试')
+    applyState.value = 'success'
+    applyMessage.value = '申请已提交，我会尽快处理～'
+    Object.assign(applyForm, { name: '', url: '', description: '', avatar: '', email: '', company: '' })
+  } catch (e) {
+    applyState.value = 'error'
+    applyMessage.value = import.meta.dev ? '本地开发不支持提交，请部署后使用' : (e.message || '提交失败，请稍后重试')
+  }
+}
+
+onBeforeUnmount(() => {
+  if (copyTimer) clearTimeout(copyTimer)
+})
 
 usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfig.name} 交换链接的朋友们` })
 </script>
@@ -168,18 +243,150 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
       </div>
     </section>
 
-    <section class="mt-8 rounded-3xl border border-white/70 bg-white/85 p-7 text-center shadow-soft backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/80">
-      <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">申请友链</h2>
-      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">欢迎独立博客互换链接，附上站名与地址发邮件给我。</p>
-      <a
-        :href="`mailto:${siteConfig.email}`"
-        class="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-500 to-sky-500 px-5 py-2 text-sm font-semibold text-white shadow-soft transition hover:-translate-y-0.5"
-      >
-        <Icon name="email" class="h-4 w-4" />
-        {{ siteConfig.email }}
-      </a>
+    <section class="mt-8 rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/80">
+      <div class="grid gap-6 md:grid-cols-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">申请友链</h2>
+          <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/80 dark:border-slate-700/70 dark:bg-slate-800/60">
+          <div class="flex items-center justify-between border-b border-slate-200/80 px-4 py-2 dark:border-slate-700/70">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">本站友链信息</span>
+            <button
+              type="button"
+              class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium transition hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-900/30 dark:hover:text-teal-300"
+              :class="copiedKey === 'all' ? 'text-teal-600 dark:text-teal-300' : 'text-slate-500 dark:text-slate-400'"
+              @click="copyFriend(friendConfigText, 'all')"
+            >
+              <IconCheck v-if="copiedKey === 'all'" class="h-3.5 w-3.5" />
+              <IconCopy v-else class="h-3.5 w-3.5" />
+              {{ copiedKey === 'all' ? '已复制' : '复制全部' }}
+            </button>
+          </div>
+          <div class="divide-y divide-slate-100 dark:divide-slate-700/60">
+            <div v-for="field in friendFields" :key="field.key" class="flex items-center gap-3 px-4 py-2 text-xs">
+              <span class="w-16 shrink-0 font-semibold text-slate-400 dark:text-slate-500">{{ field.label }}</span>
+              <span class="min-w-0 flex-1 truncate font-mono text-slate-600 dark:text-slate-300">{{ field.value }}</span>
+              <button
+                type="button"
+                :title="`复制${field.label}`"
+                :aria-label="`复制${field.label}`"
+                class="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-teal-50 hover:text-teal-600 dark:text-slate-500 dark:hover:bg-teal-900/30 dark:hover:text-teal-300"
+                :class="copiedKey === field.key ? 'text-teal-600 dark:text-teal-300' : ''"
+                @click="copyFriend(field.value, field.key)"
+              >
+                <IconCheck v-if="copiedKey === field.key" class="h-3.5 w-3.5" />
+                <IconCopy v-else class="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">在线申请</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">填好下方信息提交，我会按要求添加友链。</p>
+
+          <form class="mt-4 grid gap-3" @submit.prevent="submitApply">
+          <input
+            v-model="applyForm.name"
+            type="text"
+            required
+            maxlength="40"
+            placeholder="站名 *"
+            aria-label="站名"
+            class="input-field"
+          />
+          <input
+            v-model="applyForm.url"
+            type="url"
+            required
+            maxlength="200"
+            placeholder="网址 https:// *"
+            aria-label="网址"
+            class="input-field"
+          />
+          <input
+            v-model="applyForm.description"
+            type="text"
+            required
+            maxlength="200"
+            placeholder="一句话简介 *"
+            aria-label="简介"
+            class="input-field"
+          />
+          <input
+            v-model="applyForm.avatar"
+            type="url"
+            maxlength="200"
+            placeholder="头像链接（选填）"
+            aria-label="头像链接"
+            class="input-field"
+          />
+          <input
+            v-model="applyForm.email"
+            type="email"
+            required
+            maxlength="120"
+            placeholder="联系邮箱 *"
+            aria-label="联系邮箱"
+            class="input-field"
+          />
+          <input
+            v-model="applyForm.company"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+            class="hidden"
+          />
+
+          <div class="flex items-center gap-3">
+            <button
+              type="submit"
+              :disabled="applyState === 'sending'"
+              class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-500 to-sky-500 px-5 py-2 text-sm font-semibold text-white shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 disabled:opacity-60"
+            >
+              {{ applyState === 'sending' ? '提交中…' : '提交申请' }}
+            </button>
+            <span
+              v-if="applyMessage"
+              class="text-xs font-medium"
+              :class="applyState === 'success' ? 'text-teal-600 dark:text-teal-300' : 'text-rose-600 dark:text-rose-300'"
+            >{{ applyMessage }}</span>
+          </div>
+          </form>
+        </div>
+      </div>
     </section>
 
     <PostComments />
   </div>
 </template>
+
+<style scoped>
+.input-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(226 232 240 / 0.9);
+  background: rgb(255 255 255 / 0.8);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: rgb(51 65 85);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-field::placeholder {
+  color: rgb(100 116 139);
+}
+.input-field:focus {
+  border-color: rgb(45 212 191);
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 0.18);
+}
+.dark .input-field {
+  border-color: rgb(51 65 85 / 0.8);
+  background: rgb(30 41 59 / 0.8);
+  color: rgb(226 232 240);
+}
+.dark .input-field::placeholder {
+  color: rgb(148 163 184);
+}
+</style>

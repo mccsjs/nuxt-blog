@@ -3,6 +3,7 @@ import { defineEventHandler, setHeader } from 'h3'
 
 export default defineEventHandler(async (event) => {
   const posts = await queryCollection(event, 'posts')
+    .where('draft', '=', false)
     .select('path', 'title', 'description', 'category', 'tags', 'date')
     .order('date', 'DESC')
     .all()

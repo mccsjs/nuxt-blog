@@ -91,6 +91,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/webp', href: '/favicon.webp' },
+        { rel: 'alternate', type: 'application/rss+xml', title: siteConfig.name, href: '/rss.xml' },
         { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/a.woff2?v=2', crossorigin: 'anonymous' },
       ],
       script: [

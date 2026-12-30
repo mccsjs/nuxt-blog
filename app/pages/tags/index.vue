@@ -2,7 +2,7 @@
 const siteConfig = useBlogConfig()
 
 const { data: posts } = await useAsyncData('tags-posts', () =>
-  queryCollection('posts').select('path', 'title', 'date', 'tags').all(),
+  queryCollection('posts').where('draft', '=', false).select('path', 'title', 'date', 'tags').all(),
 )
 
 const tagCount = computed(() => {

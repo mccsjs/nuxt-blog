@@ -6,6 +6,7 @@ const tag = computed(() => String(route.params.tag))
 
 const { data: posts } = await useAsyncData(`tag-${route.params.tag}`, () =>
   queryCollection('posts')
+    .where('draft', '=', false)
     .select('path', 'title', 'description', 'date', 'category', 'tags', 'image')
     .order('date', 'DESC')
     .all(),

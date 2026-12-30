@@ -10,6 +10,7 @@ logs
 .DS_Store
 .shots
 .workbuddy
+.workbuddy-ai
 .nuxtrc
 .env
 .env.*

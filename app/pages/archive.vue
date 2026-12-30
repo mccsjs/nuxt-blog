@@ -6,7 +6,7 @@ const router = useRouter()
 const PAGE_SIZE = 12
 
 const { data: posts } = await useAsyncData('archive-posts', () =>
-  queryCollection('posts').select('path', 'title', 'date', 'category').order('date', 'DESC').all(),
+  queryCollection('posts').where('draft', '=', false).select('path', 'title', 'date', 'category').order('date', 'DESC').all(),
 )
 
 const totalPages = computed(() =>

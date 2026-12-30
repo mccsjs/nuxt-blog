@@ -38,7 +38,8 @@ function toTop() {
 }
 
 function toComment() {
-  const el = document.querySelector('.twikoo-host') || document.querySelector('[id*="comment"]')
+  window.dispatchEvent(new Event('twikoo:load-comments'))
+  const el = document.getElementById('comments') || document.querySelector('[id*="comment"]') || document.querySelector('.twikoo-host')
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   else window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
 }

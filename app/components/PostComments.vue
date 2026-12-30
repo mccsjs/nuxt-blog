@@ -13,6 +13,7 @@ function start() {
 }
 
 onMounted(() => {
+  window.addEventListener('twikoo:load-comments', start)
   if (!('IntersectionObserver' in window)) {
     start()
     return
@@ -28,6 +29,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('twikoo:load-comments', start)
   observer?.disconnect()
   observer = null
 })
@@ -38,7 +40,7 @@ watch(() => route.path, () => {
 </script>
 
 <template>
-  <section ref="sectionRef" class="mt-6">
+  <section id="comments" ref="sectionRef" class="mt-6 scroll-mt-24">
     <div class="rounded-3xl border border-white/70 bg-white/85 p-6 shadow-soft backdrop-blur sm:p-8 dark:border-slate-700/70 dark:bg-slate-900/80">
       <h2 class="mb-4 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
         <Icon name="comment" class="h-4 w-4 text-teal-500" />
@@ -62,7 +64,7 @@ watch(() => route.path, () => {
 </template>
 
 <style scoped>
-.twikoo-host :deep(.tk-comments-title) {
+.twikoo-host :deep(.tk-comments .tk-comments-title) {
   border: 0;
   padding: 0;
   margin-bottom: 1rem;
@@ -70,142 +72,142 @@ watch(() => route.path, () => {
   font-weight: 700;
   color: var(--color-slate-700);
 }
-.dark .twikoo-host :deep(.tk-comments-title) {
+.dark .twikoo-host :deep(.tk-comments .tk-comments-title) {
   color: var(--color-slate-200);
 }
 
-.twikoo-host :deep(.tk-comment) {
+.twikoo-host :deep(.tk-comments .tk-comment) {
   border-top: 1px solid var(--color-slate-100);
   padding: 1.1rem 0;
 }
-.dark .twikoo-host :deep(.tk-comment) {
+.dark .twikoo-host :deep(.tk-comments .tk-comment) {
   border-top-color: var(--color-slate-800);
 }
 
-.twikoo-host :deep(.tk-avatar) {
+.twikoo-host :deep(.tk-comments .tk-avatar) {
   border-radius: 0.75rem;
 }
 
-.twikoo-host :deep(.tk-nick) {
+.twikoo-host :deep(.tk-comments .tk-nick) {
   color: var(--color-primary-600);
   font-size: 1.0625rem;
 }
-.dark .twikoo-host :deep(.tk-nick) {
+.dark .twikoo-host :deep(.tk-comments .tk-nick) {
   color: var(--color-primary-300);
 }
 
-.twikoo-host :deep(.tk-time) {
+.twikoo-host :deep(.tk-comments .tk-time) {
   color: var(--color-slate-400);
   font-size: 0.84375rem;
 }
 
-.twikoo-host :deep(.tk-content) {
+.twikoo-host :deep(.tk-comments .tk-content) {
   color: var(--color-slate-600);
   font-size: 1rem;
 }
-.dark .twikoo-host :deep(.tk-content) {
+.dark .twikoo-host :deep(.tk-comments .tk-content) {
   color: var(--color-slate-300);
 }
 
-.twikoo-host :deep(.tk-content a) {
+.twikoo-host :deep(.tk-comments .tk-content a) {
   color: var(--color-primary-600);
   text-decoration: underline;
   text-decoration-color: var(--color-primary-300);
   text-underline-offset: 3px;
 }
-.dark .twikoo-host :deep(.tk-content a) {
+.dark .twikoo-host :deep(.tk-comments .tk-content a) {
   color: var(--color-primary-300);
   text-decoration-color: var(--color-primary-700);
 }
 
-.twikoo-host :deep(.tk-replies) {
+.twikoo-host :deep(.tk-comments .tk-replies) {
   border-left: 2px solid var(--color-slate-100);
   padding-left: 1rem;
 }
-.dark .twikoo-host :deep(.tk-replies) {
+.dark .twikoo-host :deep(.tk-comments .tk-replies) {
   border-left-color: var(--color-slate-800);
 }
 
-.twikoo-host :deep(.tk-input) {
+.twikoo-host :deep(.tk-comments .tk-input) {
   border: 1px solid var(--color-slate-200);
   border-radius: 0.75rem;
   overflow: hidden;
   background: transparent;
 }
-.dark .twikoo-host :deep(.tk-input) {
+.dark .twikoo-host :deep(.tk-comments .tk-input) {
   border-color: var(--color-slate-700);
 }
-.twikoo-host :deep(.tk-input:focus-within) {
+.twikoo-host :deep(.tk-comments .tk-input:focus-within) {
   border-color: var(--color-primary-400);
   box-shadow: 0 0 0 3px rgb(45 212 191 / 0.12);
 }
 
-.twikoo-host :deep(.tk-input__prepend) {
+.twikoo-host :deep(.tk-comments .tk-input__prepend) {
   border-bottom: 1px solid var(--color-slate-100);
   background: transparent;
 }
-.dark .twikoo-host :deep(.tk-input__prepend) {
+.dark .twikoo-host :deep(.tk-comments .tk-input__prepend) {
   border-bottom-color: var(--color-slate-800);
 }
 
-.twikoo-host :deep(.tk-input__inner),
-.twikoo-host :deep(.tk-textarea__inner) {
+.twikoo-host :deep(.tk-comments .tk-input__inner),
+.twikoo-host :deep(.tk-comments .tk-textarea__inner) {
   background: transparent;
   color: var(--color-slate-700);
 }
-.dark .twikoo-host :deep(.tk-input__inner),
-.dark .twikoo-host :deep(.tk-textarea__inner) {
+.dark .twikoo-host :deep(.tk-comments .tk-input__inner),
+.dark .twikoo-host :deep(.tk-comments .tk-textarea__inner) {
   color: var(--color-slate-200);
 }
-.twikoo-host :deep(.tk-input__inner::placeholder),
-.twikoo-host :deep(.tk-textarea__inner::placeholder) {
+.twikoo-host :deep(.tk-comments .tk-input__inner::placeholder),
+.twikoo-host :deep(.tk-comments .tk-textarea__inner::placeholder) {
   color: var(--color-slate-400);
 }
 
-.twikoo-host :deep(.tk-button) {
+.twikoo-host :deep(.tk-comments .tk-button) {
   border-radius: 9999px;
   border-color: var(--color-slate-200);
   background: transparent;
   color: var(--color-slate-600);
   transition: all 0.2s ease;
 }
-.dark .twikoo-host :deep(.tk-button) {
+.dark .twikoo-host :deep(.tk-comments .tk-button) {
   border-color: var(--color-slate-700);
   color: var(--color-slate-300);
 }
-.twikoo-host :deep(.tk-button:hover) {
+.twikoo-host :deep(.tk-comments .tk-button:hover) {
   border-color: var(--color-primary-400);
   color: var(--color-primary-600);
 }
 
-.twikoo-host :deep(.tk-button--primary) {
+.twikoo-host :deep(.tk-comments .tk-button--primary) {
   border-color: transparent;
   background: linear-gradient(90deg, var(--color-primary-500), var(--color-sky-soft));
   color: #fff;
 }
-.twikoo-host :deep(.tk-button--primary:hover) {
+.twikoo-host :deep(.tk-comments .tk-button--primary:hover) {
   border-color: transparent;
   color: #fff;
   filter: brightness(1.05);
 }
-.twikoo-host :deep(.tk-button.is-disabled) {
+.twikoo-host :deep(.tk-comments .tk-button.is-disabled) {
   opacity: 0.5;
 }
 
-.twikoo-host :deep(.tk-preview) {
+.twikoo-host :deep(.tk-comments .tk-preview) {
   border-radius: 0.75rem;
 }
 
 /* 防按钮挤压 */
-.twikoo-host :deep(.tk-action) {
+.twikoo-host :deep(.tk-comments .tk-action) {
   flex-shrink: 0;
 }
-.twikoo-host :deep(.tk-action-link) {
+.twikoo-host :deep(.tk-comments .tk-action-link) {
   white-space: nowrap;
   flex-shrink: 0;
   gap: 0.15rem;
 }
-.twikoo-host :deep(.tk-action-count) {
+.twikoo-host :deep(.tk-comments .tk-action-count) {
   flex-shrink: 0;
 }
 </style>

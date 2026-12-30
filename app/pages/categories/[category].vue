@@ -6,6 +6,7 @@ const category = computed(() => String(route.params.category))
 
 const { data: posts } = await useAsyncData(`category-${route.params.category}`, () =>
   queryCollection('posts')
+    .where('draft', '=', false)
     .select('path', 'title', 'description', 'date', 'category', 'tags', 'image')
     .order('date', 'DESC')
     .all(),

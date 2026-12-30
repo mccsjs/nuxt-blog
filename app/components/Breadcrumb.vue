@@ -36,7 +36,7 @@ const route = useRoute()
 const config = useRuntimeConfig()
 const { data: crumbPost } = await useAsyncData(
   () => `crumb-post-${route.path}`,
-  () => (route.path.startsWith('/posts/') ? queryCollection('posts').path(route.path).first() : null),
+  () => (route.path.startsWith('/posts/') ? queryCollection('posts').where('draft', '=', false).path(route.path).first() : null),
   { watch: [() => route.path] },
 )
 
