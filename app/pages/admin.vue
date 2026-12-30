@@ -25,12 +25,20 @@ const filter = ref<'pending' | 'all' | 'approved' | 'rejected'>('pending')
 const message = ref('')
 const busyKey = ref('')
 
+const PAGE_SIZE = 10
+const page = ref(1)
+
 const visible = computed(() => filter.value === 'all' ? items.value : items.value.filter(i => (i.status || 'pending') === filter.value))
+const totalPages = computed(() => Math.max(1, Math.ceil(visible.value.length / PAGE_SIZE)))
+const paged = computed(() => visible.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
 const counts = computed(() => ({
   pending: items.value.filter(i => (i.status || 'pending') === 'pending').length,
   approved: items.value.filter(i => i.status === 'approved').length,
   rejected: items.value.filter(i => i.status === 'rejected').length,
 }))
+
+watch(filter, () => { page.value = 1 })
+watch(totalPages, (max) => { if (page.value > max) page.value = max })
 
 async function load() {
   if (import.meta.dev) {
@@ -65,7 +73,7 @@ async function load() {
 
 async function act(item: ApplyItem, action: 'approve' | 'reject' | 'delete') {
   if (action === 'approve' && !confirm(`确认通过「${item.name}」并触发重新部署？`)) return
-  if (action === 'delete' && !confirm(`确认删除「${item.name}」的申请记录？仅删除申请记录，已加入的友链不会移除，也不会发邮件通知。`)) return
+  if (action === 'delete' && !confirm(`确认删除「${item.name}」的申请记录？`)) return
   busyKey.value = item.key
   message.value = ''
   try {
@@ -79,7 +87,7 @@ async function act(item: ApplyItem, action: 'approve' | 'reject' | 'delete') {
     if (action === 'delete') {
       message.value = '已删除'
     } else if (action === 'approve') {
-      const assets = `（${data.avatar ? '头像已获取' : '头像未获取'}，${data.shot ? '截图已获取' : '截图未获取'}）`
+      const assets = `（${data.avatar ? '头像已获取' : `头像未获取${data.avatarError ? `：${data.avatarError}` : ''}`}，${data.shot ? '截图已获取' : `截图未获取${data.shotError ? `：${data.shotError}` : ''}`}）`
       message.value = data.mailSent === false
         ? `已通过并触发重新部署${assets}，但通知邮件未送达（${data.mailError || '配置未完成'}）`
         : `已通过并触发重新部署${assets}，约 1 分钟后生效`
@@ -158,7 +166,7 @@ onMounted(() => {
 
       <div class="mt-4 space-y-3">
         <div
-          v-for="item in visible"
+          v-for="item in paged"
           :key="item.key"
           class="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft dark:border-slate-700/70 dark:bg-slate-900/80"
         >
@@ -200,6 +208,22 @@ onMounted(() => {
           </div>
         </div>
         <p v-if="!visible.length" class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">暂无记录</p>
+      </div>
+
+      <div v-if="totalPages > 1" class="mt-6 flex items-center justify-center gap-3 text-xs">
+        <button
+          type="button"
+          :disabled="page <= 1"
+          class="rounded-full border border-slate-300 px-3 py-1 font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+          @click="page--"
+        >上一页</button>
+        <span class="text-slate-500 dark:text-slate-400">第 {{ page }} / {{ totalPages }} 页</span>
+        <button
+          type="button"
+          :disabled="page >= totalPages"
+          class="rounded-full border border-slate-300 px-3 py-1 font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+          @click="page++"
+        >下一页</button>
       </div>
     </template>
   </div>
