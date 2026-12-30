@@ -285,7 +285,6 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
 
         <div>
           <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">在线申请</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">填好下方信息提交，我会按要求添加友链。</p>
 
           <form class="mt-4 grid gap-3" @submit.prevent="submitApply">
           <input
