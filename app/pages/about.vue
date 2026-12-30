@@ -22,7 +22,7 @@ usePageSeo({ title: `关于 - ${siteConfig.name}`, description: `关于 ${siteCo
       <div class="prose prose-slate max-w-none dark:prose-invert">
         <h2>站长简介</h2>
         <p>
-          你好，这里是 {{ siteConfig.author }}。{{ siteConfig.description }}
+          你好，这里是 {{ siteConfig.author }}。
         </p>
         <p>
           博客基于 Nuxt 4 + Nuxt Content + Tailwind CSS 4 搭建，运行在纯静态架构上：
