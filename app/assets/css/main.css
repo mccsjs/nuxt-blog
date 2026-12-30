@@ -92,7 +92,8 @@ html:not(.dark) pre.shiki span {
 
 /* 文章内容排版微调 */
 .prose {
-  font-size: 1.0625rem;
+  font-size: 1rem;
+  line-height: 1.75;
   --tw-prose-links: var(--color-primary-600);
   --tw-prose-quotes: var(--color-slate-600);
   --tw-prose-quote-borders: var(--color-primary-400);
@@ -135,11 +136,35 @@ html:not(.dark) pre.shiki span {
 .prose details > :not(summary) {
   @apply mt-2;
 }
-.prose h2, .prose h3, .prose h4 {
+.prose h1, .prose h2, .prose h3, .prose h4 {
   @apply scroll-mt-28;
 }
+.prose h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+}
 .prose h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
   @apply relative pl-4;
+}
+.prose h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.prose p {
+  margin: 1.25rem 0;
+}
+.prose ul, .prose ol {
+  margin: 1rem 0;
+  padding-left: 1.5rem;
 }
 .prose h2::before {
   content: "";
@@ -167,21 +192,6 @@ html:not(.dark) pre.shiki span {
 }
 .prose th {
   @apply bg-primary-50 dark:bg-primary-950/50 font-semibold;
-}
-@media (max-width: 640px) {
-  .prose {
-    font-size: 0.9375rem;
-    line-height: 1.8;
-  }
-  .prose h2 {
-    font-size: 1.25rem;
-  }
-  .prose h3 {
-    font-size: 1.0625rem;
-  }
-  .prose h4 {
-    font-size: 1rem;
-  }
 }
 
 /* 滚动条 */
