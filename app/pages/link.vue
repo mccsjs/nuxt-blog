@@ -55,13 +55,66 @@ function firstChar(name: string) {
   return Array.from(name || '')[0] || ''
 }
 
+interface SpeedItem {
+  reachable: boolean
+  latency: number | null
+}
+
+const SPEED_TTL = 5 * 60 * 1000
+const speedMap = ref<Record<string, SpeedItem>>({})
+
+function normLinkUrl(url: string) {
+  return String(url || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
+}
+
+async function loadSpeed() {
+  const cacheKey = 'friend-speed-v1'
+  let data: { link_data?: (SpeedItem & { name?: string, link?: string })[] } | null = null
+  try {
+    const cached = sessionStorage.getItem(cacheKey)
+    if (cached) {
+      const parsed = JSON.parse(cached) as { t: number, d: typeof data }
+      if (Date.now() - parsed.t < SPEED_TTL) data = parsed.d
+    }
+  } catch {}
+  if (!data) {
+    try {
+      const res = await fetch(`${siteConfig.friendCircleApi}link.json`, { credentials: 'omit' })
+      if (!res.ok) return
+      data = await res.json()
+      sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), d: data }))
+    } catch {
+      return
+    }
+  }
+  const map: Record<string, SpeedItem> = {}
+  for (const item of data?.link_data || []) {
+    const value = { reachable: !!item.reachable, latency: item.latency ?? null }
+    if (item.name) map[item.name] = value
+    if (item.link) map[`u:${normLinkUrl(item.link)}`] = value
+  }
+  speedMap.value = map
+}
+
+onMounted(loadSpeed)
+
 function pillInfo(link: LinkItem) {
   const raw = link.speedtest as string | boolean | null | undefined
   if (raw === false || String(raw) === 'false') return { text: '在线', cls: 'bg-green-500/90 text-white' }
-  if (raw == null || raw === '') return null
-  const num = Number(raw)
-  if (!Number.isFinite(num) || num <= 0) return null
-  return { text: `${num.toFixed(2)}s`, cls: num < 3 ? 'bg-green-500/90 text-white' : 'bg-yellow-400/90 text-yellow-900' }
+  if (raw != null && raw !== '') {
+    const num = Number(raw)
+    if (Number.isFinite(num) && num > 0) {
+      return { text: `${num.toFixed(2)}s`, cls: num < 3 ? 'bg-green-500/90 text-white' : 'bg-yellow-400/90 text-yellow-900' }
+    }
+  }
+  const item = speedMap.value[link.name] || speedMap.value[`u:${normLinkUrl(link.url)}`]
+  if (!item) return null
+  if (!item.reachable) return { text: '！', cls: 'bg-red-500/90 text-white' }
+  const lat = item.latency && item.latency > 0 ? item.latency : 0
+  return {
+    text: lat > 0 ? `${lat.toFixed(2)}s` : '可达',
+    cls: lat < 3 ? 'bg-green-500/90 text-white' : 'bg-yellow-400/90 text-yellow-900',
+  }
 }
 
 const friendFields = computed(() => {
