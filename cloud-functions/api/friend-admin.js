@@ -1,5 +1,6 @@
 import { getStore } from '@edgeone/pages-blob'
 import { approvedNotifyHtml, sendMail } from './_mail.js'
+import { localizeAvatar, localizeShot, urlHash } from './_assets.js'
 
 const HEADER = 'name,url,description,avatar,type,screenshot,recommended,sort,speedtest'
 
@@ -136,14 +137,19 @@ export async function onRequestPost(context) {
       return json({ ok: false, message: '该网址已在友链列表中' }, 409)
     }
     const maxSort = dataRows.reduce((m, r) => Math.max(m, Number(r[7]) || 0), 0)
-    const line = [record.name, record.url, record.description, '', '一些好朋友~', '', 'false', String(maxSort + 1), ''].map(esc).join(',')
+    const hash = urlHash(record.url)
+    const [avatar, shot] = await Promise.all([
+      localizeAvatar(env, record.avatar, hash),
+      localizeShot(env, record.url, hash),
+    ])
+    const line = [record.name, record.url, record.description, avatar || '', '一些好朋友~', shot || '', 'false', String(maxSort + 1), ''].map(esc).join(',')
     const nextCsv = csv.replace(/\r?\n?$/, '') + '\n' + line + '\n'
     await githubPut(env, 'content/links.csv', Buffer.from(nextCsv, 'utf8').toString('base64'), `chore: 添加友链 ${record.name}`, file.sha)
     record.status = 'approved'
     record.reviewedAt = new Date().toISOString()
     await store.setJSON(key, record)
     const mail = await sendMail(env, record.email, `友链申请已通过：${record.name}`, approvedNotifyHtml(env, record))
-    return json({ ok: true, message: '已通过并触发重新部署', mailSent: mail.ok, mailError: mail.ok ? undefined : mail.message })
+    return json({ ok: true, message: '已通过并触发重新部署', avatar, shot, mailSent: mail.ok, mailError: mail.ok ? undefined : mail.message })
   } catch (e) {
     return json({ ok: false, message: e.message || '通过失败' }, 500)
   }

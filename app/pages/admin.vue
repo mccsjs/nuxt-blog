@@ -71,8 +71,9 @@ async function act(item: ApplyItem, action: 'approve' | 'reject') {
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok || !data.ok) throw new Error(data.message || '操作失败')
+    const assets = `（${data.avatar ? '头像已获取' : '头像未获取'}，${data.shot ? '截图已获取' : '截图未获取'}）`
     message.value = action === 'approve'
-      ? (data.mailSent === false ? `已通过并触发重新部署，但通知邮件未送达（${data.mailError || '配置未完成'}）` : '已通过并触发重新部署，约 1 分钟后生效')
+      ? (data.mailSent === false ? `已通过并触发重新部署${assets}，但通知邮件未送达（${data.mailError || '配置未完成'}）` : `已通过并触发重新部署${assets}，约 1 分钟后生效`)
       : '已拒绝'
     await load()
   } catch (e) {

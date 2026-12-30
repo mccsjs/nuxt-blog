@@ -38,6 +38,9 @@ importers:
       nuxt-schema-org:
         specifier: ^7.2.0
         version: 7.2.0(@nuxt/schema@4.7.1)(@unhead/vue@3.5.5(@oxc-project/types@0.161.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.161.0)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(7c1a4671b02e90990b6e9756de36b3ed))(oxc-parser@0.161.0)(rolldown@1.4.0)(unhead@3.5.5(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vue@3.5.47(typescript@5.9.3))(zod@3.25.76)
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@26.6.6)
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -57,9 +60,6 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
-      sharp:
-        specifier: ^0.35.6
-        version: 0.35.6(@types/node@26.6.6)
       tailwindcss:
         specifier: ^4.1.11
         version: 4.3.5
