@@ -56,24 +56,52 @@ async function fetchText(url) {
   return html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
 }
 
-async function fetchTwikooComments(url) {
-  const res = await fetch(url, {
+function localPaths() {
+  const out = ['/', '/link', '/about', '/contact', '/privacy', '/archive', '/categories', '/tags', '/posts']
+  const dir = path.join(ROOT, 'content/posts')
+  const walk = d => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (e.name.endsWith('.md')) {
+        out.push('/posts/' + path.relative(dir, p).replace(/\\/g, '/').replace(/\.md$/, ''))
+      }
+    }
+  }
+  walk(dir)
+  return [...new Set(out)]
+}
+
+async function twikooPost(baseUrl, body) {
+  const res = await fetch(baseUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ event: 'GET_COMMENTS', url: 'https://nuxt.mccsjs.cn/' }),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
   })
-  const json = await res.json()
-  const out = []
-  const walk = node => {
-    if (!node || typeof node !== 'object') return
-    if (typeof node.nick === 'string') out.push(node.nick)
-    if (typeof node.content === 'string') out.push(node.content)
-    if (Array.isArray(node.comments)) node.comments.forEach(walk)
-    for (const v of Object.values(node)) if (v && typeof v === 'object') walk(v)
+  return res.json()
+}
+
+function commentTexts(items, out) {
+  for (const c of items || []) {
+    if (typeof c.nick === 'string') out.push(c.nick)
+    if (typeof c.comment === 'string') out.push(c.comment)
+    if (typeof c.commentText === 'string') out.push(c.commentText)
+    if (typeof c.link === 'string') out.push(c.link)
+    if (Array.isArray(c.replies)) commentTexts(c.replies, out)
   }
-  walk(json.data || json)
-  return out.join(' ')
+}
+
+async function fetchTwikooComments(baseUrl) {
+  const recent = await twikooPost(baseUrl, { event: 'GET_RECENT_COMMENTS' })
+  const out = []
+  commentTexts(recent.data, out)
+  const urls = new Set([...localPaths(), ...(recent.data || []).map(c => c.url).filter(Boolean)])
+  const results = await Promise.all(
+    [...urls].map(u => twikooPost(baseUrl, { event: 'COMMENT_GET', url: u }).catch(() => null)),
+  )
+  for (const r of results) commentTexts(r?.data, out)
+  return { text: out.join(' '), urls: urls.size }
 }
 
 function charsOf(texts) {
@@ -108,19 +136,22 @@ for (const url of remoteList) {
   }
 }
 
-for (const url of remoteList) {
-  try {
-    const part = await fetchTwikooComments(url)
-    if (part) {
-      texts.push(part)
-      console.log('comments ok:', url, 'chars:', charsOf([part]).length)
-    }
-  } catch {}
+const twikooBase = remoteList.find(u => u.includes('pl.mccsjs.cn')) || remoteList[0]
+try {
+  const { text, urls } = await fetchTwikooComments(twikooBase)
+  texts.push(text)
+  console.log('comments ok:', twikooBase, 'urls:', urls, 'chars:', charsOf([text]).length)
+} catch (e) {
+  console.log('comments skip:', twikooBase, e.message)
 }
 
 const chars = charsOf(texts)
 console.log('total unique chars:', chars.length)
 
+if (!fs.existsSync(SOURCE)) {
+  console.error('missing source font:', SOURCE)
+  process.exit(1)
+}
 const source = fs.readFileSync(SOURCE)
 const subset = await subsetFont(source, chars.join(''), { targetFormat: 'woff2' })
 console.log('font size:', source.length, '->', subset.length, `(${(100 - subset.length / source.length * 100).toFixed(1)}% smaller)`)

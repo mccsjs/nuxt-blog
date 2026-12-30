@@ -17,3 +17,4 @@ logs
 !.env.example
 
 *.miora
+public/fonts/b.woff2
