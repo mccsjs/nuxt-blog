@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { getStore } from '@edgeone/pages-blob'
+import { applyNotifyHtml, mailToOwner, sendMail } from './_mail.js'
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -16,56 +17,6 @@ function isHttpUrl(value) {
     return u.protocol === 'http:' || u.protocol === 'https:'
   } catch {
     return false
-  }
-}
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[c])
-}
-
-async function sendMail(env, data, ipHash) {
-  const token = env.TWIKOO_SMTP_BRIDGE_TOKEN
-  const host = env.FRIEND_APPLY_SMTP_HOST || env.SMTP_HOST || 'smtp.163.com'
-  const user = env.FRIEND_APPLY_SMTP_USER || env.SMTP_USER || env.BLOGGER_EMAIL
-  const pass = env.FRIEND_APPLY_SMTP_PASS || env.SMTP_PASS
-  if (!token || !user || !pass) return { ok: false, message: '邮件环境变量未配置' }
-
-  const bridge = env.TWIKOO_SMTP_BRIDGE_URL || 'https://pl.mccsjs.cn/smtp'
-  const to = env.FRIEND_APPLY_TO || env.BLOGGER_EMAIL || user
-  const body = {
-    action: 'send',
-    host,
-    port: Number(env.FRIEND_APPLY_SMTP_PORT || env.SMTP_PORT || 465),
-    secure: String(env.FRIEND_APPLY_SMTP_SECURE || env.SMTP_SECURE || 'true') !== 'false',
-    user,
-    pass,
-    from: env.FRIEND_APPLY_SENDER_EMAIL || user,
-    to,
-    subject: `新友链申请：${data.name}`,
-    html: `<h3>新友链申请</h3>
-<p>站名：${escapeHtml(data.name)}</p>
-<p>网址：${escapeHtml(data.url)}</p>
-<p>简介：${escapeHtml(data.description)}</p>
-<p>头像：${escapeHtml(data.avatar || '无')}</p>
-<p>联系邮箱：${escapeHtml(data.email)}</p>
-<p>时间：${escapeHtml(data.createdAt)}</p>
-<p>IP 标记：${escapeHtml(ipHash)}</p>
-<p><a href="${escapeHtml(env.FRIEND_APPLY_ADMIN_URL || 'https://nuxt.mccsjs.cn/admin')}">前往审核</a></p>`,
-  }
-
-  try {
-    const res = await fetch(bridge, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
-    })
-    const result = await res.json().catch(() => ({}))
-    return res.ok && result.ok ? { ok: true } : { ok: false, message: result.message || '桥接返回失败' }
-  } catch (e) {
-    return { ok: false, message: e.message || '桥接请求失败' }
   }
 }
 
@@ -117,7 +68,7 @@ export async function onRequestPost(context) {
 
   const record = { name, url, description, avatar, email, createdAt: new Date(now).toISOString(), ipHash, status: 'pending' }
   await store.setJSON(`applications/${new Date(now).toISOString().slice(0, 10)}/${randomUUID()}.json`, record)
-  const mail = await sendMail(env, record, ipHash)
+  const mail = await sendMail(env, mailToOwner(env), `新友链申请：${name}`, applyNotifyHtml(env, record, ipHash))
 
   return json({ ok: true, message: '申请已提交', mailSent: mail.ok, mailError: mail.ok ? undefined : mail.message })
 }

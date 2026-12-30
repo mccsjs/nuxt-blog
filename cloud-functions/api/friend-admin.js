@@ -1,4 +1,5 @@
 import { getStore } from '@edgeone/pages-blob'
+import { approvedNotifyHtml, sendMail } from './_mail.js'
 
 const HEADER = 'name,url,description,avatar,type,screenshot,recommended,sort,speedtest'
 
@@ -141,7 +142,8 @@ export async function onRequestPost(context) {
     record.status = 'approved'
     record.reviewedAt = new Date().toISOString()
     await store.setJSON(key, record)
-    return json({ ok: true, message: '已通过并触发重新部署' })
+    const mail = await sendMail(env, record.email, `友链申请已通过：${record.name}`, approvedNotifyHtml(env, record))
+    return json({ ok: true, message: '已通过并触发重新部署', mailSent: mail.ok, mailError: mail.ok ? undefined : mail.message })
   } catch (e) {
     return json({ ok: false, message: e.message || '通过失败' }, 500)
   }
