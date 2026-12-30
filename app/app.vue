@@ -28,6 +28,7 @@ useSchemaOrg([
 <template>
   <div class="relative min-h-screen flex flex-col">
     <SiteBackground />
+    <StarField />
     <Header />
     <main
       class="relative z-10 flex-1 w-full mx-auto max-w-[1200px] pt-24 pb-16 sm:px-6"

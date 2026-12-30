@@ -28,12 +28,12 @@ function escapeHtml(value) {
 async function sendMail(env, data, ipHash) {
   const token = env.TWIKOO_SMTP_BRIDGE_TOKEN
   const host = env.FRIEND_APPLY_SMTP_HOST || env.SMTP_HOST || 'smtp.163.com'
-  const user = env.FRIEND_APPLY_SMTP_USER || env.SMTP_USER
+  const user = env.FRIEND_APPLY_SMTP_USER || env.SMTP_USER || env.BLOGGER_EMAIL
   const pass = env.FRIEND_APPLY_SMTP_PASS || env.SMTP_PASS
-  if (!token || !user || !pass) return false
+  if (!token || !user || !pass) return { ok: false, message: '邮件环境变量未配置' }
 
   const bridge = env.TWIKOO_SMTP_BRIDGE_URL || 'https://pl.mccsjs.cn/smtp'
-  const to = env.FRIEND_APPLY_TO || user
+  const to = env.FRIEND_APPLY_TO || env.BLOGGER_EMAIL || user
   const body = {
     action: 'send',
     host,
@@ -51,7 +51,8 @@ async function sendMail(env, data, ipHash) {
 <p>头像：${escapeHtml(data.avatar || '无')}</p>
 <p>联系邮箱：${escapeHtml(data.email)}</p>
 <p>时间：${escapeHtml(data.createdAt)}</p>
-<p>IP 标记：${escapeHtml(ipHash)}</p>`,
+<p>IP 标记：${escapeHtml(ipHash)}</p>
+<p><a href="${escapeHtml(env.FRIEND_APPLY_ADMIN_URL || 'https://nuxt.mccsjs.cn/admin')}">前往审核</a></p>`,
   }
 
   try {
@@ -62,9 +63,9 @@ async function sendMail(env, data, ipHash) {
       signal: AbortSignal.timeout(15000),
     })
     const result = await res.json().catch(() => ({}))
-    return Boolean(res.ok && result.ok)
-  } catch {
-    return false
+    return res.ok && result.ok ? { ok: true } : { ok: false, message: result.message || '桥接返回失败' }
+  } catch (e) {
+    return { ok: false, message: e.message || '桥接请求失败' }
   }
 }
 
@@ -114,11 +115,11 @@ export async function onRequestPost(context) {
   rate.count++
   await store.setJSON(rateKey, rate)
 
-  const record = { name, url, description, avatar, email, createdAt: new Date(now).toISOString(), ipHash }
+  const record = { name, url, description, avatar, email, createdAt: new Date(now).toISOString(), ipHash, status: 'pending' }
   await store.setJSON(`applications/${new Date(now).toISOString().slice(0, 10)}/${randomUUID()}.json`, record)
-  const mailSent = await sendMail(env, record, ipHash)
+  const mail = await sendMail(env, record, ipHash)
 
-  return json({ ok: true, message: '申请已提交', mailSent })
+  return json({ ok: true, message: '申请已提交', mailSent: mail.ok, mailError: mail.ok ? undefined : mail.message })
 }
 
 export function onRequestOptions() {

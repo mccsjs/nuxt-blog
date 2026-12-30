@@ -109,7 +109,7 @@ async function copyFriend(value: string, key: string) {
 }
 
 const applyForm = reactive({ name: '', url: '', description: '', avatar: '', email: '', company: '' })
-const applyState = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
+const applyState = ref<'idle' | 'sending' | 'success' | 'warn' | 'error'>('idle')
 const applyMessage = ref('')
 
 async function submitApply() {
@@ -124,8 +124,10 @@ async function submitApply() {
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok || !data.ok) throw new Error(data.message || '提交失败，请稍后重试')
-    applyState.value = 'success'
-    applyMessage.value = '申请已提交，我会尽快处理～'
+    applyState.value = data.mailSent === false ? 'warn' : 'success'
+    applyMessage.value = data.mailSent === false
+      ? `申请已提交，但通知邮件未送达（${data.mailError || '配置未完成'}）`
+      : '申请已提交，我会尽快处理～'
     Object.assign(applyForm, { name: '', url: '', description: '', avatar: '', email: '', company: '' })
   } catch (e) {
     applyState.value = 'error'
@@ -350,7 +352,7 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
             <span
               v-if="applyMessage"
               class="text-xs font-medium"
-              :class="applyState === 'success' ? 'text-teal-600 dark:text-teal-300' : 'text-rose-600 dark:text-rose-300'"
+              :class="applyState === 'success' ? 'text-teal-600 dark:text-teal-300' : applyState === 'warn' ? 'text-amber-600 dark:text-amber-300' : 'text-rose-600 dark:text-rose-300'"
             >{{ applyMessage }}</span>
           </div>
           </form>
