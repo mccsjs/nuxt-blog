@@ -89,6 +89,10 @@ function timeGreeting() {
 
 const HOME = { lng: 118.59232127, lat: 32.78868157 }
 const MAP_KEY = 'MDKBZ-U7H6J-FBJFY-KD2ON-BDRI5-LIB5L'
+const LOCATION_CACHE = 'friend-location-v2'
+const LOCATION_TTL = 60 * 60 * 1000
+const LOCATION_FAIL_TTL = 10 * 60 * 1000
+let vercountLoaded = false
 
 function distance(lng1: number, lat1: number, lng2: number, lat2: number) {
   const R = 6371
@@ -108,7 +112,26 @@ function scheduleIdle(fn: () => void, timeout = 2500) {
   }
 }
 
+function readLocationCache() {
+  try {
+    const raw = localStorage.getItem(LOCATION_CACHE)
+    if (!raw) return null
+    const c = JSON.parse(raw) as { t: number, fail?: boolean } & { place?: string, dist?: number, ip?: string }
+    const ttl = c.fail ? LOCATION_FAIL_TTL : LOCATION_TTL
+    if (Date.now() - c.t >= ttl) return null
+    return c
+  } catch {
+    return null
+  }
+}
+
 async function loadLocation() {
+  const cached = readLocationCache()
+  if (cached?.fail) return
+  if (cached?.place) {
+    welcome.value = { place: cached.place, dist: cached.dist, ip: cached.ip }
+    return
+  }
   try {
     const res = await jsonp(
       `https://apis.map.qq.com/ws/location/v1/ip?key=${MAP_KEY}&output=jsonp&callback=__CB__`,
@@ -120,8 +143,11 @@ async function loadLocation() {
         dist: distance(HOME.lng, HOME.lat, res.result.location.lng, res.result.location.lat),
         ip: res.result.ip,
       }
+      localStorage.setItem(LOCATION_CACHE, JSON.stringify({ t: Date.now(), ...welcome.value }))
+      return
     }
   } catch {}
+  localStorage.setItem(LOCATION_CACHE, JSON.stringify({ t: Date.now(), fail: true }))
 }
 
 onMounted(() => {
@@ -173,6 +199,8 @@ useHead({
 })
 
 function loadVercount() {
+  if (vercountLoaded) return
+  vercountLoaded = true
   const s = document.createElement('script')
   s.async = true
   s.src = 'https://events.vercount.one/js'
