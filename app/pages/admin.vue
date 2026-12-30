@@ -19,6 +19,8 @@ const token = ref('')
 const authed = ref(false)
 const loading = ref(false)
 const items = ref<ApplyItem[]>([])
+const mailTo = ref('')
+const mailMissing = ref<string[]>([])
 const filter = ref<'pending' | 'all' | 'approved' | 'rejected'>('pending')
 const message = ref('')
 const busyKey = ref('')
@@ -50,6 +52,8 @@ async function load() {
     }
     if (!res.ok || !data.ok) throw new Error(data.message || '加载失败')
     items.value = data.items || []
+    mailTo.value = data.mailTo || ''
+    mailMissing.value = data.mailMissing || []
     authed.value = true
     sessionStorage.setItem(TOKEN_KEY, token.value)
   } catch (e) {
@@ -119,6 +123,11 @@ onMounted(() => {
     </form>
 
     <template v-else>
+      <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">
+        新申请通知收件人：<span class="font-mono font-semibold text-teal-600 dark:text-teal-300">{{ mailTo || '未配置' }}</span>
+        <span v-if="mailMissing.length" class="ml-2 text-amber-600 dark:text-amber-300">缺少变量：{{ mailMissing.join('、') }}</span>
+      </p>
+
       <div class="mt-5 flex flex-wrap items-center gap-2">
         <button
           v-for="tab in (['pending', 'all', 'approved', 'rejected'] as const)"

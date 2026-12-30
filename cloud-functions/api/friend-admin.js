@@ -1,5 +1,5 @@
 import { getStore } from '@edgeone/pages-blob'
-import { approvedNotifyHtml, sendMail } from './_mail.js'
+import { approvedNotifyHtml, mailCredentials, mailToOwner, sendMail } from './_mail.js'
 import { localizeAvatar, localizeShot, urlHash } from './_assets.js'
 
 const HEADER = 'name,url,description,avatar,type,screenshot,recommended,sort,speedtest'
@@ -93,7 +93,7 @@ export async function onRequestGet(context) {
       return data ? { key: b.key, ...data } : null
     }))
     const list = items.filter(Boolean).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
-    return json({ ok: true, items: list })
+    return json({ ok: true, items: list, mailTo: mailToOwner(env), mailMissing: mailCredentials(env).missing })
   } catch (e) {
     return json({ ok: false, message: e.message || '读取失败' }, 500)
   }
