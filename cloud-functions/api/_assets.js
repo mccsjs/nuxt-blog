@@ -59,15 +59,30 @@ export async function localizeAvatar(env, avatarUrl, hash) {
   }
 }
 
-export async function localizeShot(env, siteUrl, hash) {
+export async function localizeShot(env, siteUrl, hash, screenshotUrl) {
   try {
     const sharp = await getSharp()
     if (!sharp) return { path: null, error: 'sharp 不可用' }
-    const endpoint = `https://s0.wp.com/mshots/v1/${encodeURIComponent(siteUrl)}?w=400&h=300`
-    const buf = await download(endpoint, 10000)
-    if (buf.length <= 3000) return { path: null, error: '截图服务返回占位图' }
-    const meta = await sharp(buf).metadata()
-    if (!meta.width || meta.width < 300 || !meta.height || meta.height < 200) return { path: null, error: '截图尺寸异常' }
+    let buf = null
+    let screenshotError = ''
+    if (screenshotUrl) {
+      try {
+        buf = await download(screenshotUrl, 10000)
+      } catch (e) {
+        screenshotError = e.message || '截图下载失败'
+      }
+    }
+    if (!buf) {
+      const endpoint = `https://s0.wp.com/mshots/v1/${encodeURIComponent(siteUrl)}?w=400&h=300`
+      try {
+        buf = await download(endpoint, 10000)
+      } catch (e) {
+        return { path: null, error: screenshotError || e.message || '截图生成失败' }
+      }
+      if (buf.length <= 3000) return { path: null, error: '截图服务返回占位图' }
+      const meta = await sharp(buf).metadata()
+      if (!meta.width || meta.width < 300 || !meta.height || meta.height < 200) return { path: null, error: '截图尺寸异常' }
+    }
     const webp = await sharp(buf).resize(360, 270, { fit: 'cover', position: 'top' }).webp({ quality: 78 }).toBuffer()
     const ok = await githubPut(env, `public/friends/shots/${hash}.webp`, webp.toString('base64'), `chore: 添加友链截图 ${hash}`)
     return ok ? { path: `/friends/shots/${hash}.webp`, error: '' } : { path: null, error: 'GitHub 提交失败' }

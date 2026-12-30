@@ -42,12 +42,14 @@ export async function onRequestPost(context) {
   const url = String(data.url || '').trim()
   const description = String(data.description || '').trim()
   const avatar = String(data.avatar || '').trim()
+  const screenshot = String(data.screenshot || '').trim()
   const email = String(data.email || '').trim()
 
   if (!name || name.length > 40) return json({ ok: false, message: '站名长度需为 1-40 字' }, 400)
   if (!isHttpUrl(url) || url.length > 200) return json({ ok: false, message: '请填写有效的网址' }, 400)
   if (!description || description.length > 200) return json({ ok: false, message: '简介长度需为 1-200 字' }, 400)
   if (avatar && (!isHttpUrl(avatar) || avatar.length > 200)) return json({ ok: false, message: '头像链接无效' }, 400)
+  if (screenshot && (!isHttpUrl(screenshot) || screenshot.length > 200)) return json({ ok: false, message: '截图链接无效' }, 400)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
     return json({ ok: false, message: '请填写有效的邮箱' }, 400)
   }
@@ -66,7 +68,7 @@ export async function onRequestPost(context) {
   rate.count++
   await store.setJSON(rateKey, rate)
 
-  const record = { name, url, description, avatar, email, createdAt: new Date(now).toISOString(), ipHash, status: 'pending' }
+  const record = { name, url, description, avatar, screenshot, email, createdAt: new Date(now).toISOString(), ipHash, status: 'pending' }
   await store.setJSON(`applications/${new Date(now).toISOString().slice(0, 10)}/${randomUUID()}.json`, record)
   const mail = await sendMail(env, mailToOwner(env), `新友链申请：${name}`, applyNotifyHtml(env, record, ipHash))
 
