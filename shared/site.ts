@@ -1,4 +1,4 @@
-export type SocialIcon = 'github' | 'email' | 'bilibili' | 'x' | 'rss' | 'wechat' | 'zhihu'
+export type SocialIcon = 'github' | 'email' | 'bilibili' | 'qq' | 'x' | 'rss' | 'wechat' | 'zhihu'
 
 export interface SocialLink {
   name: string
@@ -11,7 +11,7 @@ export const siteConfig = {
   author: 'mccsjs',
   siteStartDate: '2023-01-22',
   avatar: '/avatar.webp',
-  slogan: '写代码，也写生活 🌿',
+  slogan: '记录生活',
   description: '记录前端技术、阅读笔记与生活片段，愿文字如清风拂面。',
   announcementLinks: [
     { label: '主域名', url: 'https://mccsjs.cn' },
@@ -26,14 +26,14 @@ export const siteConfig = {
     screenshot: 'https://mccsjs.cn/img/a.jpg',
     rss: 'https://mccsjs.cn/rss.xml',
   },
-  email: 'hello@example.com',
+  email: '3505591664@qq.com',
   footerNote: ' Powered by Nuxt · 手植于 2026',
   interests: ['前端开发', '阅读', '徒步', '摄影', '咖啡'],
   socials: [
-    { name: 'GitHub', url: 'https://github.com', icon: 'github' },
-    { name: 'Email', url: 'mailto:hello@example.com', icon: 'email' },
-    { name: 'Bilibili', url: 'https://www.bilibili.com', icon: 'bilibili' },
-    { name: 'X', url: 'https://x.com', icon: 'x' },
+    { name: 'GitHub', url: 'https://github.com/mccsjs', icon: 'github' },
+    { name: 'QQ', url: 'https://qm.qq.com/q/OgwOvLXbSc', icon: 'qq' },
+    { name: 'Bilibili', url: 'https://space.bilibili.com/209190096', icon: 'bilibili' },
+    { name: 'Email', url: 'mailto:3505591664@qq.com', icon: 'email' },
   ] as SocialLink[],
 }
 
