@@ -246,9 +246,21 @@ const titleClass = 'mb-4 flex items-center gap-2 text-sm font-bold text-slate-70
           <IconSpeakerphone :size="18" :stroke="1.8" class="text-rose-500" />
           公告
         </h4>
-        <p class="mb-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-          {{ siteConfig.description }}
-        </p>
+        <ul class="mb-4 space-y-2 text-sm font-medium">
+          <li
+            v-for="item in siteConfig.announcementLinks"
+            :key="item.label"
+            class="text-center leading-snug"
+          >
+            <div class="text-slate-600 dark:text-slate-300">{{ item.label }}：</div>
+            <a
+              :href="item.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-teal-700 hover:underline dark:text-teal-300"
+            >{{ item.url.replace(/^https?:\/\//, '') }}</a>
+          </li>
+        </ul>
         <div class="break-words rounded-[18px] p-2 text-center text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           <template v-if="welcome">
             <div class="mb-1 font-semibold">🎉 欢迎 🎉</div>

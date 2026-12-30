@@ -13,6 +13,11 @@ export const siteConfig = {
   avatar: '/avatar.webp',
   slogan: '写代码，也写生活 🌿',
   description: '记录前端技术、阅读笔记与生活片段，愿文字如清风拂面。',
+  announcementLinks: [
+    { label: '主域名', url: 'https://mccsjs.cn' },
+    { label: '博客1.0', url: 'https://sych.eu.org' },
+    { label: '博客2.0', url: 'https://hexo.seln.cn' },
+  ],
   friendLink: {
     name: 'mccsjs',
     url: 'https://mccsjs.cn/',
