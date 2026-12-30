@@ -31,15 +31,15 @@ const menuGroups = [
   {
     title: '我的网站',
     items: [
-      { label: '个人主页', href: 'https://seln.cn/', icon: 'https://hexo.seln.cn/img/lemon.png' },
-      { label: '博客', href: 'https://mccsjs.cn/', icon: 'https://mccsjs.cn/img/ico.jpg' },
-      { label: '友链检测', href: 'https://fc.mccsjs.cn/', icon: 'https://fc.mccsjs.cn/favicon.ico' },
+      { label: '个人主页', href: 'https://seln.cn/', icon: '/img/menu/lemon.webp' },
+      { label: '博客', href: 'https://mccsjs.cn/', icon: '/img/menu/blog.webp' },
+      { label: '友链检测', href: 'https://fc.mccsjs.cn/', icon: '/img/menu/fc.webp' },
     ],
   },
   {
     title: '友情链接',
     items: [
-      { label: '阿叶Ayeez', href: 'https://blog.ayeez.cn', icon: 'https://qiniu.ayeez.cn/avatar.jpg' },
+      { label: '阿叶Ayeez', href: 'https://blog.ayeez.cn', icon: '/friends/avatars/62fbc347a8.webp' },
       { label: '裕裕裕', href: 'https://yu-blog.top/', icon: '/friends/yuyu.webp' },
       { label: 'ZY知识库', href: 'https://blog.pljzy.top/', icon: '/friends/zy.webp' },
       { label: 'TangShiMei', href: 'https://blog.224418.xyz/', icon: '/friends/tangshimei.webp' },
