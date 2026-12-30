@@ -56,7 +56,6 @@ export function applyNotifyHtml(env, record, ipHash) {
 <p>网址：${escapeHtml(record.url)}</p>
 <p>简介：${escapeHtml(record.description)}</p>
 <p>头像：${escapeHtml(record.avatar || '无')}</p>
-<p>截图：${escapeHtml(record.screenshot || '无')}</p>
 <p>联系邮箱：${escapeHtml(record.email)}</p>
 <p>时间：${escapeHtml(record.createdAt)}</p>
 <p>IP 标记：${escapeHtml(ipHash)}</p>

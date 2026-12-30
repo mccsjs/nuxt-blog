@@ -108,7 +108,7 @@ async function copyFriend(value: string, key: string) {
   copyTimer = setTimeout(() => { copiedKey.value = '' }, 2000)
 }
 
-const applyForm = reactive({ name: '', url: '', description: '', avatar: '', screenshot: '', email: '', company: '' })
+const applyForm = reactive({ name: '', url: '', description: '', avatar: '', email: '', company: '' })
 const applyState = ref<'idle' | 'sending' | 'success' | 'warn' | 'error'>('idle')
 const applyMessage = ref('')
 
@@ -128,7 +128,7 @@ async function submitApply() {
     applyMessage.value = data.mailSent === false
       ? `申请已提交，但通知邮件未送达（${data.mailError || '配置未完成'}）`
       : '申请已提交，我会尽快处理～'
-    Object.assign(applyForm, { name: '', url: '', description: '', avatar: '', screenshot: '', email: '', company: '' })
+    Object.assign(applyForm, { name: '', url: '', description: '', avatar: '', email: '', company: '' })
   } catch (e) {
     applyState.value = 'error'
     applyMessage.value = import.meta.dev ? '本地开发不支持提交，请部署后使用' : (e.message || '提交失败，请稍后重试')
@@ -319,16 +319,8 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
             v-model="applyForm.avatar"
             type="url"
             maxlength="200"
-            placeholder="头像（选填）"
+            placeholder="头像"
             aria-label="头像"
-            class="input-field"
-          />
-          <input
-            v-model="applyForm.screenshot"
-            type="url"
-            maxlength="200"
-            placeholder="截图（选填）"
-            aria-label="截图"
             class="input-field"
           />
           <input

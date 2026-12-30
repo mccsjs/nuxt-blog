@@ -158,7 +158,7 @@ export async function onRequestPost(context) {
     const hash = urlHash(record.url)
     const [avatarRes, shotRes] = await Promise.all([
       localizeAvatar(env, record.avatar, hash),
-      localizeShot(env, record.url, hash, record.screenshot),
+      localizeShot(env, record.url, hash),
     ])
     const line = [record.name, record.url, record.description, avatarRes.path || '', '一些好朋友~', shotRes.path || '', 'false', String(maxSort + 1), ''].map(esc).join(',')
     const nextCsv = csv.replace(/\r?\n?$/, '') + '\n' + line + '\n'
