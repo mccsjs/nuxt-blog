@@ -112,10 +112,13 @@ html:not(.dark) pre.shiki span {
   content: none;
 }
 .prose details {
-  @apply my-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/70 dark:border-slate-700/70 dark:bg-slate-800/50;
+  @apply my-5 px-4 py-3 rounded-xl border border-slate-200/80 bg-slate-50/70 transition-colors duration-200 dark:border-slate-700/70 dark:bg-slate-800/50;
+}
+.prose details[open] {
+  @apply border-primary-400/60;
 }
 .prose details summary {
-  @apply flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-sm font-semibold text-slate-700 select-none transition-colors hover:text-teal-700 dark:text-slate-200 dark:hover:text-teal-300;
+  @apply cursor-pointer list-none font-semibold text-slate-700 select-none transition-colors duration-200 hover:text-primary-600 dark:text-slate-200 dark:hover:text-primary-300;
 }
 .prose details summary::-webkit-details-marker,
 .prose details summary::marker {
@@ -123,20 +126,14 @@ html:not(.dark) pre.shiki span {
   content: "";
 }
 .prose details summary::before {
-  content: "";
-  @apply inline-block h-2 w-2 shrink-0 rotate-90 border-r-2 border-b-2 border-teal-600 transition-transform duration-200 dark:border-teal-400;
+  content: '▸';
+  @apply inline-block mr-2 text-primary-500 transition-transform duration-200 dark:text-primary-400;
 }
 .prose details[open] summary::before {
-  @apply -rotate-45;
-}
-.prose details[open] summary {
-  @apply border-b border-slate-200/80 dark:border-slate-700/70;
+  transform: rotate(90deg);
 }
 .prose details > :not(summary) {
-  @apply mx-4 my-3;
-}
-.prose details > :not(summary):last-child {
-  @apply mb-4;
+  @apply mt-2;
 }
 .prose h2, .prose h3, .prose h4 {
   @apply scroll-mt-28;
