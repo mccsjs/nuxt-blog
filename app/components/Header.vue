@@ -40,7 +40,7 @@ const menuGroups = [
     title: '友情链接',
     items: [
       { label: '阿叶Ayeez', href: 'https://blog.ayeez.cn', icon: '/friends/avatars/62fbc347a8.webp' },
-      { label: '裕裕裕', href: 'https://yu-blog.top/', icon: '/friends/yuyu.webp' },
+      { label: 'sliorean', href: 'https://sliorean.site', icon: '/friends/avatars/c18d4ed51a.webp' },
       { label: 'ZY知识库', href: 'https://blog.pljzy.top/', icon: '/friends/zy.webp' },
       { label: 'TangShiMei', href: 'https://blog.224418.xyz/', icon: '/friends/tangshimei.webp' },
     ],
