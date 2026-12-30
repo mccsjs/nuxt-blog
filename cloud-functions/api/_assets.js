@@ -75,3 +75,18 @@ export async function localizeShot(env, siteUrl, hash) {
     return { path: null, error: e.message || '截图生成失败' }
   }
 }
+
+export async function localizeShotFromUrl(env, screenshotUrl, hash) {
+  try {
+    const sharp = await getSharp()
+    if (!sharp) return { path: null, error: 'sharp 不可用' }
+    const buf = await download(screenshotUrl, 12000)
+    const meta = await sharp(buf).metadata()
+    if (!meta.width || !meta.height) return { path: null, error: '截图无法解析' }
+    const webp = await sharp(buf).resize(360, 270, { fit: 'cover', position: 'top' }).webp({ quality: 78 }).toBuffer()
+    const ok = await githubPut(env, `public/friends/shots/${hash}.webp`, webp.toString('base64'), `chore: 添加友链截图 ${hash}`)
+    return ok ? { path: `/friends/shots/${hash}.webp`, error: '' } : { path: null, error: 'GitHub 提交失败' }
+  } catch (e) {
+    return { path: null, error: e.message || '截图下载失败' }
+  }
+}

@@ -24,6 +24,9 @@ const mailMissing = ref<string[]>([])
 const filter = ref<'pending' | 'all' | 'approved' | 'rejected'>('pending')
 const message = ref('')
 const busyKey = ref('')
+const showAdd = ref(false)
+const adding = ref(false)
+const addForm = reactive({ name: '', url: '', description: '', avatar: '', screenshot: '' })
 
 const PAGE_SIZE = 10
 const page = ref(1)
@@ -102,6 +105,31 @@ async function act(item: ApplyItem, action: 'approve' | 'reject' | 'delete') {
   }
 }
 
+async function addFriend() {
+  if (adding.value) return
+  if (!confirm(`确认添加友链「${addForm.name}」并触发重新部署？`)) return
+  adding.value = true
+  message.value = ''
+  try {
+    const res = await fetch('/api/friend-admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token.value}` },
+      body: JSON.stringify({ action: 'add', ...addForm }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) throw new Error(data.message || '添加失败')
+    const assets = `（${data.avatar ? '头像已获取' : `头像未获取${data.avatarError ? `：${data.avatarError}` : ''}`}，${data.shot ? '截图已获取' : `截图未获取${data.shotError ? `：${data.shotError}` : ''}`}）`
+    message.value = `已添加并触发重新部署${assets}，约 1 分钟后生效`
+    Object.assign(addForm, { name: '', url: '', description: '', avatar: '', screenshot: '' })
+    showAdd.value = false
+    await load()
+  } catch (e) {
+    message.value = e.message || '添加失败'
+  } finally {
+    adding.value = false
+  }
+}
+
 onMounted(() => {
   if (import.meta.dev) return
   const saved = sessionStorage.getItem(TOKEN_KEY)
@@ -160,7 +188,35 @@ onMounted(() => {
           class="ml-auto text-xs font-medium text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-300"
           @click="load"
         >刷新</button>
+        <button
+          type="button"
+          class="rounded-full border border-teal-500/60 px-3 py-1 text-xs font-semibold text-teal-600 hover:bg-teal-50 dark:border-teal-400/40 dark:text-teal-300 dark:hover:bg-teal-900/30"
+          @click="showAdd = !showAdd"
+        >{{ showAdd ? '收起' : '手动添加' }}</button>
       </div>
+
+      <form
+        v-if="showAdd"
+        class="mt-4 rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft dark:border-slate-700/70 dark:bg-slate-900/80"
+        @submit.prevent="addFriend"
+      >
+        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">手动添加友链</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <input v-model="addForm.name" type="text" required maxlength="40" placeholder="站名 *" aria-label="站名" class="input-field" />
+          <input v-model="addForm.url" type="url" required maxlength="200" placeholder="网址 *" aria-label="网址" class="input-field" />
+          <input v-model="addForm.description" type="text" required maxlength="200" placeholder="简介 *" aria-label="简介" class="input-field sm:col-span-2" />
+          <input v-model="addForm.avatar" type="url" maxlength="200" placeholder="头像链接" aria-label="头像链接" class="input-field" />
+          <input v-model="addForm.screenshot" type="url" maxlength="200" placeholder="截图链接（留空自动截图）" aria-label="截图链接" class="input-field" />
+          <div class="flex items-center gap-3 sm:col-span-2">
+            <button
+              type="submit"
+              :disabled="adding"
+              class="rounded-full bg-teal-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-600 disabled:opacity-60"
+            >{{ adding ? '添加中…' : '添加并部署' }}</button>
+            <span class="text-xs text-slate-500 dark:text-slate-400">头像/截图会下载转 WebP 提交到仓库</span>
+          </div>
+        </div>
+      </form>
 
       <p v-if="message" class="mt-4 text-sm font-medium text-teal-600 dark:text-teal-300">{{ message }}</p>
 

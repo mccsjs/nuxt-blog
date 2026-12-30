@@ -1,6 +1,6 @@
 import { getStore } from '@edgeone/pages-blob'
 import { approvedNotifyHtml, mailCredentials, mailToOwner, sendMail } from './_mail.js'
-import { getSharp, localizeAvatar, localizeShot, urlHash } from './_assets.js'
+import { getSharp, localizeAvatar, localizeShot, localizeShotFromUrl, urlHash } from './_assets.js'
 
 const HEADER = 'name,url,description,avatar,type,screenshot,recommended,sort,speedtest'
 
@@ -48,6 +48,15 @@ function esc(value) {
 
 function normUrl(url) {
   return String(url || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
+}
+
+function isHttpUrl(value) {
+  try {
+    const u = new URL(value)
+    return u.protocol === 'http:' || u.protocol === 'https:'
+  } catch {
+    return false
+  }
 }
 
 async function githubGet(env, path) {
@@ -121,6 +130,49 @@ export async function onRequestPost(context) {
       mshots = 'ERR ' + (e.message || '')
     }
     return json({ ok: true, sharpOk: !!sharp, mshots, github: !!env.GITHUB_TOKEN })
+  }
+
+  if (action === 'add') {
+    if (!env.GITHUB_TOKEN) return json({ ok: false, message: 'GITHUB_TOKEN 未配置' }, 500)
+    const name = String(body.name || '').trim()
+    const url = String(body.url || '').trim()
+    const description = String(body.description || '').trim()
+    const avatar = String(body.avatar || '').trim()
+    const screenshot = String(body.screenshot || '').trim()
+    if (!name || name.length > 40) return json({ ok: false, message: '站名长度需为 1-40 字' }, 400)
+    if (!isHttpUrl(url) || url.length > 200) return json({ ok: false, message: '请填写有效的网址' }, 400)
+    if (!description || description.length > 200) return json({ ok: false, message: '简介长度需为 1-200 字' }, 400)
+    if (avatar && (!isHttpUrl(avatar) || avatar.length > 200)) return json({ ok: false, message: '头像链接无效' }, 400)
+    if (screenshot && (!isHttpUrl(screenshot) || screenshot.length > 200)) return json({ ok: false, message: '截图链接无效' }, 400)
+    try {
+      const file = await githubGet(env, 'content/links.csv')
+      const csv = Buffer.from(String(file.content).replace(/\n/g, ''), 'base64').toString('utf8')
+      const rows = parseCsv(csv)
+      if (rows[0].join(',') !== HEADER) throw new Error('CSV 表头不匹配')
+      const dataRows = rows.slice(1)
+      if (dataRows.some(r => normUrl(r[1]) === normUrl(url))) {
+        return json({ ok: false, message: '该网址已在友链列表中' }, 409)
+      }
+      const maxSort = dataRows.reduce((m, r) => Math.max(m, Number(r[7]) || 0), 0)
+      const hash = urlHash(url)
+      const [avatarRes, shotRes] = await Promise.all([
+        localizeAvatar(env, avatar, hash),
+        screenshot ? localizeShotFromUrl(env, screenshot, hash) : localizeShot(env, url, hash),
+      ])
+      const line = [name, url, description, avatarRes.path || '', '一些好朋友~', shotRes.path || '', 'false', String(maxSort + 1), ''].map(esc).join(',')
+      const nextCsv = csv.replace(/\r?\n?$/, '') + '\n' + line + '\n'
+      await githubPut(env, 'content/links.csv', Buffer.from(nextCsv, 'utf8').toString('base64'), `chore: 添加友链 ${name}`, file.sha)
+      return json({
+        ok: true,
+        message: '已添加并触发重新部署',
+        avatar: avatarRes.path,
+        shot: shotRes.path,
+        avatarError: avatarRes.error,
+        shotError: shotRes.error,
+      })
+    } catch (e) {
+      return json({ ok: false, message: e.message || '添加失败' }, 500)
+    }
   }
 
   if (!key || !String(key).startsWith('applications/')) return json({ ok: false, message: '无效的申请' }, 400)
