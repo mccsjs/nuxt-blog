@@ -54,7 +54,6 @@ usePageSeo({
         :path="post.path"
         :description="post.description"
         :date="formatDateDay(post.date)"
-        :category="post.category"
         :tags="post.tags"
         :image="post.image"
       />

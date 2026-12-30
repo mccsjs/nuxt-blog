@@ -36,7 +36,6 @@ usePageSeo(() => ({ title: `标签「${tag.value}」- ${siteConfig.name}`, descr
         :path="post.path"
         :description="post.description"
         :date="formatDateDay(post.date)"
-        :category="post.category"
         :tags="post.tags"
         :image="post.image"
       />

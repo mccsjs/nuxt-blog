@@ -5,7 +5,6 @@ const props = withDefaults(
     path: string
     description?: string
     date?: string
-    category?: string
     tags?: string[]
     image?: string
     horizontal?: boolean
@@ -42,12 +41,6 @@ const gradient = computed(() => gradientFor(props.path))
         </span>
       </div>
       <div class="pointer-events-none absolute inset-0 dark:bg-black/10"></div>
-      <span
-        v-if="category"
-        class="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[11px] font-semibold text-teal-700 shadow-sm dark:bg-slate-900/80 dark:text-teal-300"
-      >
-        {{ category }}
-      </span>
     </div>
 
     <!-- 内容 -->
