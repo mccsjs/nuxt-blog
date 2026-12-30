@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto'
-import sharp from 'sharp'
+
+async function getSharp() {
+  try {
+    return (await import('sharp')).default
+  } catch {
+    return null
+  }
+}
 
 export const urlHash = url => createHash('sha1').update(String(url || '').trim()).digest('hex').slice(0, 10)
 
@@ -41,6 +48,8 @@ async function download(url, timeout = 8000) {
 export async function localizeAvatar(env, avatarUrl, hash) {
   if (!avatarUrl) return null
   try {
+    const sharp = await getSharp()
+    if (!sharp) return null
     const buf = await download(avatarUrl)
     const webp = await sharp(buf).resize(72, 72, { fit: 'cover' }).webp({ quality: 80 }).toBuffer()
     const ok = await githubPut(env, `public/friends/avatars/${hash}.webp`, webp.toString('base64'), `chore: 添加友链头像 ${hash}`)
@@ -52,6 +61,8 @@ export async function localizeAvatar(env, avatarUrl, hash) {
 
 export async function localizeShot(env, siteUrl, hash) {
   try {
+    const sharp = await getSharp()
+    if (!sharp) return null
     const endpoint = `https://s0.wp.com/mshots/v1/${encodeURIComponent(siteUrl)}?w=400&h=300`
     const buf = await download(endpoint, 10000)
     if (buf.length <= 3000) return null
