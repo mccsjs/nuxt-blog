@@ -63,8 +63,9 @@ async function load() {
   }
 }
 
-async function act(item: ApplyItem, action: 'approve' | 'reject') {
+async function act(item: ApplyItem, action: 'approve' | 'reject' | 'delete') {
   if (action === 'approve' && !confirm(`确认通过「${item.name}」并触发重新部署？`)) return
+  if (action === 'delete' && !confirm(`确认删除「${item.name}」的申请记录？仅删除申请记录，已加入的友链不会移除，也不会发邮件通知。`)) return
   busyKey.value = item.key
   message.value = ''
   try {
@@ -75,10 +76,16 @@ async function act(item: ApplyItem, action: 'approve' | 'reject') {
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok || !data.ok) throw new Error(data.message || '操作失败')
-    const assets = `（${data.avatar ? '头像已获取' : '头像未获取'}，${data.shot ? '截图已获取' : '截图未获取'}）`
-    message.value = action === 'approve'
-      ? (data.mailSent === false ? `已通过并触发重新部署${assets}，但通知邮件未送达（${data.mailError || '配置未完成'}）` : `已通过并触发重新部署${assets}，约 1 分钟后生效`)
-      : '已拒绝'
+    if (action === 'delete') {
+      message.value = '已删除'
+    } else if (action === 'approve') {
+      const assets = `（${data.avatar ? '头像已获取' : '头像未获取'}，${data.shot ? '截图已获取' : '截图未获取'}）`
+      message.value = data.mailSent === false
+        ? `已通过并触发重新部署${assets}，但通知邮件未送达（${data.mailError || '配置未完成'}）`
+        : `已通过并触发重新部署${assets}，约 1 分钟后生效`
+    } else {
+      message.value = '已拒绝'
+    }
     await load()
   } catch (e) {
     message.value = e.message || '操作失败'
@@ -169,19 +176,27 @@ onMounted(() => {
             <span>邮箱：{{ item.email }}</span>
             <span v-if="item.avatar">头像：{{ item.avatar }}</span>
           </div>
-          <div v-if="!item.status || item.status === 'pending'" class="mt-4 flex gap-2">
+          <div class="mt-4 flex flex-wrap gap-2">
+            <template v-if="!item.status || item.status === 'pending'">
+              <button
+                type="button"
+                :disabled="busyKey === item.key"
+                class="rounded-full bg-teal-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-600 disabled:opacity-60"
+                @click="act(item, 'approve')"
+              >通过并部署</button>
+              <button
+                type="button"
+                :disabled="busyKey === item.key"
+                class="rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+                @click="act(item, 'reject')"
+              >拒绝</button>
+            </template>
             <button
               type="button"
               :disabled="busyKey === item.key"
-              class="rounded-full bg-teal-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-600 disabled:opacity-60"
-              @click="act(item, 'approve')"
-            >通过并部署</button>
-            <button
-              type="button"
-              :disabled="busyKey === item.key"
-              class="rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
-              @click="act(item, 'reject')"
-            >拒绝</button>
+              class="rounded-full border border-rose-300 px-4 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-700/70 dark:text-rose-300 dark:hover:bg-rose-900/30"
+              @click="act(item, 'delete')"
+            >删除</button>
           </div>
         </div>
         <p v-if="!visible.length" class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">暂无记录</p>

@@ -102,7 +102,6 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const env = envOf(context)
   if (!checkAuth(context, env)) return json({ ok: false, message: '未授权' }, 401)
-  if (!env.GITHUB_TOKEN) return json({ ok: false, message: 'GITHUB_TOKEN 未配置' }, 500)
 
   let body
   try {
@@ -117,6 +116,11 @@ export async function onRequestPost(context) {
   const record = await store.get(key, { type: 'json', consistency: 'strong' })
   if (!record) return json({ ok: false, message: '申请不存在' }, 404)
 
+  if (action === 'delete') {
+    await store.delete(key)
+    return json({ ok: true, message: '已删除' })
+  }
+
   if (action === 'reject') {
     record.status = 'rejected'
     record.reviewedAt = new Date().toISOString()
@@ -125,6 +129,7 @@ export async function onRequestPost(context) {
   }
 
   if (action !== 'approve') return json({ ok: false, message: '未知操作' }, 400)
+  if (!env.GITHUB_TOKEN) return json({ ok: false, message: 'GITHUB_TOKEN 未配置' }, 500)
   if (record.status === 'approved') return json({ ok: true, message: '已通过，无需重复操作' })
 
   try {
