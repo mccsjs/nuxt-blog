@@ -12,7 +12,7 @@ export const siteConfig = {
   siteStartDate: '2023-01-22',
   avatar: '/avatar.webp',
   slogan: '记录生活',
-  description: '记录前端技术、阅读笔记与生活片段，愿文字如清风拂面。',
+  description: '记录生活。',
   friendCircleApi: 'https://fc.mccsjs.cn/',
   announcementLinks: [
     { label: '主域名', url: 'https://mccsjs.cn' },
@@ -28,8 +28,8 @@ export const siteConfig = {
     rss: 'https://mccsjs.cn/rss.xml',
   },
   email: '3505591664@qq.com',
-  footerNote: ' Powered by Nuxt · 手植于 2026',
-  interests: ['前端开发', '阅读', '徒步', '摄影', '咖啡'],
+  footerNote: ' Powered by Nuxt ·  2026',
+  interests: ['前端开发', '阅读', '徒步', 'AI', '游戏'],
   socials: [
     { name: 'GitHub', url: 'https://github.com/mccsjs', icon: 'github' },
     { name: 'QQ', url: 'https://qm.qq.com/q/OgwOvLXbSc', icon: 'qq' },
