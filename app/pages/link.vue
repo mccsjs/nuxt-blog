@@ -300,7 +300,7 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
 
     <section class="mt-8 rounded-3xl border border-white/70 bg-white/85 p-7 shadow-soft backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/80">
       <div class="grid gap-6 md:grid-cols-2">
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">申请友链</h2>
           <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/80 dark:border-slate-700/70 dark:bg-slate-800/60">
           <div class="flex items-center justify-between border-b border-slate-200/80 px-4 py-2 dark:border-slate-700/70">
@@ -318,7 +318,7 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
           </div>
           <div class="divide-y divide-slate-100 dark:divide-slate-700/60">
             <div v-for="field in friendFields" :key="field.key" class="flex items-center gap-3 px-4 py-2 text-xs">
-              <span class="w-16 shrink-0 font-semibold text-slate-400 dark:text-slate-500">{{ field.label }}</span>
+              <span class="w-12 shrink-0 font-semibold text-slate-400 dark:text-slate-500 sm:w-16">{{ field.label }}</span>
               <span class="min-w-0 flex-1 truncate font-mono text-slate-600 dark:text-slate-300">{{ field.value }}</span>
               <button
                 type="button"
@@ -336,10 +336,10 @@ usePageSeo({ title: `友链 - ${siteConfig.name}`, description: `与 ${siteConfi
         </div>
         </div>
 
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">在线申请</h2>
 
-          <form class="mt-4 grid gap-3" @submit.prevent="submitApply">
+          <form class="mt-4 grid min-w-0 gap-3" @submit.prevent="submitApply">
           <input
             v-model="applyForm.name"
             type="text"
