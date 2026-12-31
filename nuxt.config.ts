@@ -78,7 +78,7 @@ export default defineNuxtConfig({
 
   prerender: {
     crawlLinks: true,
-    routes: ['/rss.xml', '/sitemap.xml', '/robots.txt', '/search-index.json'],
+    routes: ['/rss.xml', '/sitemap.xml', '/robots.txt', '/search-index.json', '/friend.json'],
   },
 
   app: {
